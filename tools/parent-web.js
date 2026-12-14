@@ -54,12 +54,13 @@
   }
   var HELP = [
     ["1. Add your child's tasks", "Controls > Edit saved tasks & routines. Type the usual tasks, one per line (like \"Brush teeth\"), and group them into routines (like \"After school\")."],
-    ["2. Set up your child's device", "Open your child's link on their tablet or phone and add it to the home screen. iPhone or iPad (Safari): Share > Add to Home Screen. Android (Chrome): the \u22ee menu at the top right > Install app (or Add to Home screen, or Install and create shortcut), then pick Install. Their buddy talks with them there."],
+    ["2. Set up your child's device", "Easiest: Settings > Share > Show a QR code to scan, and point the camera on your child's tablet or phone at it. Or open your child's link there. Then add it to the home screen. iPhone or iPad (Safari): Share > Add to Home Screen. Android (Chrome): the \u22ee menu at the top right > Install app (or Add to Home screen, or Install and create shortcut), then pick Install. Their buddy talks with them there."],
     ["3. Your child can start on their own", "No grown-up needed. Your child taps Start Focus Session and just tells their buddy what they need to get done and how long they have (like \"math and reading, I have 45 minutes\"). The buddy makes the list, keeps the time and checks in until it's done."],
     ["4. Or start one for them", "Controls > Start a Session. Tap saved tasks or a routine, pick a Done by time, then Start Session. The buddy walks your child through each task."],
     ["5. Watch how it's going (if you want)", "The Live tab shows the task your child is on and how they're doing."],
     ["6. Send a reminder", "Controls > Remind Now sends one right away. You can also pick a time for later."],
     ["Add the other parent or a device", "Settings > Share. Show a QR code for your child's tablet or phone to scan, or send this parent page to the other parent by text or email (you both use the same parent page)."],
+    ["App deleted or a new device?", "Settings > Share > Show a QR code to scan shows your child's link again. If a device was lost, tap Make a new link: the old link stops working."],
     ["Questions or ideas?", "Tap Feedback at the top. We read every note."]
   ];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

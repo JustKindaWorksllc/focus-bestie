@@ -63,16 +63,29 @@ button:disabled{opacity:.5}
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) { $("err").textContent = "Please add an email we can reach you at."; return; }
     body.turnstile = token;
     $("send").disabled = true;
-    fetch(API + "request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-      .then(function (x) {
-        $("send").disabled = false;
-        if (!x.ok) { $("err").textContent = x.d.error || "Something went wrong. Please try again."; if (window.turnstile) { turnstile.reset("#ts"); token = ""; } return; }
-        if (x.d.waitlist) $("done-text").textContent = "You're on the waitlist. We'll email you a beta key as soon as a spot opens up. Look out for an email from hello@example.com (check your spam folder too).";
-        $("form").classList.add("hide");
-        $("done").classList.remove("hide");
-      })
-      .catch(function () { $("send").disabled = false; $("err").textContent = "Can't reach Focus Buddy right now. Please try again."; });
+    // Retried quietly for about a minute: the server can be away for a few seconds while it restarts (owner 2026-12-14 16:41).
+    var tries = 0;
+    function send() {
+      tries++;
+      fetch(API + "request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) {
+          if (r.status >= 500) throw new Error("server " + r.status);
+          return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+        })
+        .then(function (x) {
+          $("send").disabled = false;
+          if (!x.ok) { $("err").textContent = x.d.error || "Something went wrong. Please try again."; if (window.turnstile) { turnstile.reset("#ts"); token = ""; } return; }
+          if (x.d.waitlist) $("done-text").textContent = "You're on the waitlist. We'll email you a beta key as soon as a spot opens up. Look out for an email from hello@example.com (check your spam folder too).";
+          $("form").classList.add("hide");
+          $("done").classList.remove("hide");
+        })
+        .catch(function () {
+          if (tries < 8) { $("err").textContent = "Sending..."; setTimeout(send, 8000); return; }
+          $("send").disabled = false;
+          $("err").textContent = "Can't reach Focus Buddy right now. Please try again in a minute.";
+        });
+    }
+    send();
   };
 })();
 </script>
