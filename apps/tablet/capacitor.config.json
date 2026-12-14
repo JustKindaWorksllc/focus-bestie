@@ -1,6 +1,6 @@
 {
   "appId": "com.example.focusbuddy",
-  "appName": "Focus Bestie",
+  "appName": "Focus Buddy",
   "webDir": "www",
   "android": {
     "allowMixedContent": false

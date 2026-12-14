@@ -1,4 +1,4 @@
-"""Focus Bestie beta keys (owner 2026-12-13 19:43): one shared pool of 25 keys for owner and his wife, one year each from
+"""Focus Buddy beta keys (owner 2026-12-13 19:43): one shared pool of 25 keys for owner and his wife, one year each from
 the day a family uses its key. Also makes the admin link (approve requests, hand out and revoke keys).
 
     python tools\\focus_web\\beta_keys.py make         first time only: 25 keys + the admin link
@@ -66,14 +66,14 @@ def admin_link(d):
 
 
 def sheet(codes):
-    cards = "".join('<div class="card"><b>Focus Bestie beta key</b><div class="code">' + html.escape(c) + '</div>'
+    cards = "".join('<div class="card"><b>Focus Buddy beta key</b><div class="code">' + html.escape(c) + '</div>'
                     '<div>Sign up at<br>' + HOST + '/api/focus/join</div><small>' + iid + ' - free for one year from sign-up</small></div>'
                     for iid, c in codes.items())
-    page = ('<!doctype html><meta charset="utf-8"><title>Focus Bestie beta keys</title><style>'
+    page = ('<!doctype html><meta charset="utf-8"><title>Focus Buddy beta keys</title><style>'
             'body{font-family:system-ui,sans-serif;margin:16px}.card{display:inline-block;width:300px;margin:6px;padding:14px;'
             'border:2px dashed #7a5cff;border-radius:12px;vertical-align:top}.code{font:700 1.5rem monospace;margin:8px 0;'
             'letter-spacing:2px}small{color:#666}@media print{.card{break-inside:avoid}}</style>'
-            '<h1>Focus Bestie beta keys</h1><p>Each key works once. Keep this page private.</p>' + cards)
+            '<h1>Focus Buddy beta keys</h1><p>Each key works once. Keep this page private.</p>' + cards)
     with open(SHEET, "w", encoding="utf-8") as f:
         f.write(page)
 

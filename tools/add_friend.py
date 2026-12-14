@@ -1,10 +1,10 @@
-"""Add a friend profile for the Focus Bestie iPhone web version, or rename one (owner 2026-12-10).
+"""Add a friend profile for the Focus Buddy iPhone web version, or rename one (owner 2026-12-10).
 
     python tools\\focus_web\\add_friend.py <id> "<name>"          new friend: prints where the link was saved
     python tools\\focus_web\\add_friend.py <id> "<name>" --rename name change only (same link)
     python tools\\focus_web\\add_friend.py <id> --parent-link      new parent link for a friend (the old parent link stops working)
     python tools\\focus_web\\add_friend.py <id> "Alex" --main     another device of Alex's (her iPad, owner 2026-12-10 19:10):
-                                                                 uses Alex's own data and Bestie; no parent link (owner uses
+                                                                 uses Alex's own data and Sunny; no parent link (owner uses
                                                                  the Android parent app)
     python tools\\focus_web\\add_friend.py --list
 
@@ -84,7 +84,7 @@ def main(argv):
     with open(link_file, "w", encoding="utf-8") as f:
         f.write(HOST + "/api/focus/web/" + key + "/\n")
     if "--main" in argv[2:]:
-        d["profiles"][pid].update({"main": True, "buddy": "Bestie"})
+        d["profiles"][pid].update({"main": True, "buddy": "Sunny"})
         save(d)
         print("added", pid, "(" + name + ", Alex's own data) - link saved to", link_file)
         return

@@ -194,7 +194,7 @@ async function notify(title, body) {
   const LN = plugins().LocalNotifications;
   if (isNative() && LN) {
     try {
-      await LN.notify({ title: title || "Focus Bestie", body: body || "", id: Date.now() });
+      await LN.notify({ title: title || "Focus Buddy", body: body || "", id: Date.now() });
       return;
     } catch (e) { /* fall through */ }
   }

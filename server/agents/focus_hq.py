@@ -1,7 +1,7 @@
-"""Focus Bestie parent feedback + the team's Focus Bestie dashboard (owner 2026-12-13 20:43).
+"""Focus Buddy parent feedback + the team's Focus Buddy dashboard (owner 2026-12-13 20:43).
 
 - POST /api/focus/feedback (parent page, parent key): saves the parent's feedback as a ticket in
-  data/focus_buddy/feedback.json and posts a short notice in the Focus Bestie Team Room thread. The notice never carries
+  data/focus_buddy/feedback.json and posts a short notice in the Focus Buddy Team Room thread. The notice never carries
   the parent's words: outside text is not posted into the Team Room (the Team Room refuses public intake text), so the
   team reads it on the dashboard.
 - GET /api/focus/hq: dashboard data for /hq/focus.html - families and their use, beta keys and requests, feedback
@@ -24,7 +24,7 @@ from .focus_buddy import DATA_DIR, FRIEND_HOST, _PROFILE, _auth, _key_match, _pr
 
 FEEDBACK_FILE = os.path.join(DATA_DIR, "feedback.json")
 BETA_FILE = os.path.join(DATA_DIR, "beta.json")
-THREAD = "focus-bestie"   # where the team notices go (agents/teamroom.py stand-in queues them)
+THREAD = "focus-buddy"   # where the team notices go (agents/teamroom.py stand-in queues them)
 HQ_PAGE = "/hq/focus.html"
 COUNTED = ("app_open", "session_start", "session_all_done", "task_done", "checkin_heard", "talk")
 _lock = threading.Lock()
@@ -103,7 +103,7 @@ async def feedback(request: Request):
         _save(FEEDBACK_FILE, d)
     label = _family_label(who, email=False)  # the Team Room notice gets a family number, not an email
     threading.Thread(target=_notice, daemon=True, args=(
-        "New parent feedback " + item["id"] + " from " + label + ". Read it on the Focus Bestie dashboard: " + HQ_PAGE,)).start()
+        "New parent feedback " + item["id"] + " from " + label + ". Read it on the Focus Buddy dashboard: " + HQ_PAGE,)).start()
     return {"ok": True, "id": item["id"]}
 
 
@@ -153,7 +153,7 @@ async def hq(request: Request):
     if denied is not None:
         return denied
     prof = _profiles()
-    fams = [{"id": "home", "name": "Our family", "buddy": "Bestie", "kind": "Tablet + iPad",
+    fams = [{"id": "home", "name": "Our family", "buddy": "Sunny", "kind": "Tablet + iPad",
              "usage": _usage(os.path.join(DATA_DIR, "events"))}]
     for pid, p in prof.items():
         if p.get("main"):

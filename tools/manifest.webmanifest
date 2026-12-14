@@ -1,6 +1,6 @@
 {
-  "name": "Focus Bestie",
-  "short_name": "Focus Bestie",
+  "name": "Focus Buddy",
+  "short_name": "Focus Buddy",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -3,7 +3,7 @@ answer within 10 business days).
 
 POST /api/focus/delete-request - parent page only (x-jkw-app-key = the family's PARENT key), body {"confirm": true}.
 Saves a ticket in data/focus_buddy/feedback.json (kind "delete", due date = 10 business days) and posts a short notice
-in the Focus Bestie Team Room thread (a family number, never a child's name, never the parent's words). Nothing is moved
+in the Focus Buddy Team Room thread (a family number, never a child's name, never the parent's words). Nothing is moved
 here: the team moves the family's data to _to_delete and marks the ticket done on the dashboard (/hq/focus.html).
 A second press while the family's request is still open returns the same ticket.
 the owner's own family ("main" profiles) is refused. The route is added to agents/focus_buddy.py's router (imported at the
@@ -62,5 +62,5 @@ async def delete_request(request: Request):
     label = _family_label(pid, email=False)
     threading.Thread(target=_notice, daemon=True, args=(
         "Parent DELETE-OUR-DATA request " + item["id"] + " from " + label + " - due by " + due +
-        " (privacy policy: 10 business days). Details on the Focus Bestie dashboard: " + HQ_PAGE,)).start()
+        " (privacy policy: 10 business days). Details on the Focus Buddy dashboard: " + HQ_PAGE,)).start()
     return {"ok": True, "id": item["id"], "due": due}

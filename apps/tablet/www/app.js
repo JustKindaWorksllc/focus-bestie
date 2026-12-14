@@ -1,7 +1,7 @@
-/* Focus Bestie (was Focus Buddy) v1.4.28 - tablet app for a child.
+/* Focus Buddy (was Focus Buddy) v1.4.28 - tablet app for a child.
    Buddy is the avatar's name. Alex is the child.
    Plain JS, no build step, all data in localStorage ("focusBuddy.v1").
-   v1.4.8: Bestie avatar = rendered look-C frames (img/bestie_{idle,talking,listening,cheering}.webp); avatar code/CSS only,
+   v1.4.8: Sunny avatar = rendered look-C frames (img/sunny_{idle,talking,listening,cheering}.webp); avatar code/CSS only,
       voice + mic code unchanged from v1.4.4.
    v1.4.4: Fix Buddy's PC voice silent on tablet (CapacitorHttp corrupts binary WAV):
      - processSpeakQueue now requests /api/focus/tts?format=b64&text=... (JSON response)
@@ -73,7 +73,7 @@ function fresh() {
       server: "http://localhost:8080",
       password: "",
       childName: "Alex",
-      buddyName: "Bestie"
+      buddyName: "Sunny"
     },
     log: [],
     pendingSync: [],
@@ -89,7 +89,7 @@ function load() {
       j.pendingSync = j.pendingSync || [];
       j.settings = j.settings || {};
       j.settings.childName = j.settings.childName || "Alex";
-      j.settings.buddyName = (!j.settings.buddyName || j.settings.buddyName === "Buddy") ? "Bestie" : j.settings.buddyName;
+      j.settings.buddyName = (!j.settings.buddyName || j.settings.buddyName === "Buddy") ? "Sunny" : j.settings.buddyName;
       delete j.settings.checkinInterval;
       j.session = j.session || { active:false, startedAt:null, tasks:[], currentTaskId:null, taskStartedAt:null, lastCheckin:null, checkins:[], outOfTime:false, lastSaid:"", scheduledReminders:[], ignoredCount:0, checkinCount:0, due:null };
       j.session.outOfTime = j.session.outOfTime || false;
@@ -115,7 +115,7 @@ function save() {
 
 // ---------------------------------------------------------------- helpers
 function childName() { return S.settings.childName || "Alex"; }
-function buddyName() { return S.settings.buddyName || "Bestie"; }
+function buddyName() { return S.settings.buddyName || "Sunny"; }
 
 function buddyOutfit() {
   const h = new Date().getHours();
@@ -125,26 +125,26 @@ function buddyOutfit() {
   return "night";
 }
 
-/* v1.4.8: the avatar is Bestie, look C ("glossy 2.5D") rendered on the local ComfyUI and cleaned up by Grok:
+/* v1.4.8: the avatar is Sunny, look C ("glossy 2.5D") rendered on the local ComfyUI and cleaned up by Grok:
    four transparent WebP frames on one shared canvas (same scale, feet on the same baseline) in www/img.
    The frame is picked by CSS only: idle (default, gentle breathing bob), talking (ONLY while .buddy-talking is on
    <html>, i.e. while the PC voice audio is really playing - set by the existing play hook below, which never calls
-   play() itself), listening (.listening or inside the recording overlay), cheering (.hop/.celebrate/.bestie-cheer). */
-var BESTIE_FRAMES = ["idle", "talking", "listening", "cheering"];
+   play() itself), listening (.listening or inside the recording overlay), cheering (.hop/.celebrate/.sunny-cheer). */
+var SUNNY_FRAMES = ["idle", "talking", "listening", "cheering"];
 function buddySVG() {   // name kept for compatibility; returns the frame stack (no SVG any more)
-  return '<div class="bestie-stage">' + BESTIE_FRAMES.map(function(f) {
-    return '<img class="bestie-f bestie-' + f + '" src="img/bestie_' + f + '.webp" alt="' + (f === "idle" ? esc(buddyName()) : "") + '"' +
-      ' draggable="false" decoding="async" onerror="var a=this.closest(\'.buddy-avatar\');if(a)a.classList.add(\'bestie-noimg\')">';
+  return '<div class="sunny-stage">' + SUNNY_FRAMES.map(function(f) {
+    return '<img class="sunny-f sunny-' + f + '" src="img/sunny_' + f + '.webp" alt="' + (f === "idle" ? esc(buddyName()) : "") + '"' +
+      ' draggable="false" decoding="async" onerror="var a=this.closest(\'.buddy-avatar\');if(a)a.classList.add(\'sunny-noimg\')">';
   }).join("") + '</div>';
 }
 
-/* Cheering: celebrate() calls this; Bestie shows the cheering frame for ~3.2 s, also on avatars rendered during that
+/* Cheering: celebrate() calls this; Sunny shows the cheering frame for ~3.2 s, also on avatars rendered during that
    time (e.g. the home screen re-render or a "great job" overlay right after the last task). */
-function bestieCheer() {
+function sunnyCheer() {
   buddyHTML._cheerUntil = Date.now() + 3200;
-  $$(".buddy-avatar").forEach(function(av) { av.classList.add("bestie-cheer"); });
-  clearTimeout(bestieCheer._t);
-  bestieCheer._t = setTimeout(function() { $$(".buddy-avatar.bestie-cheer").forEach(function(av) { av.classList.remove("bestie-cheer"); }); }, 3250);
+  $$(".buddy-avatar").forEach(function(av) { av.classList.add("sunny-cheer"); });
+  clearTimeout(sunnyCheer._t);
+  sunnyCheer._t = setTimeout(function() { $$(".buddy-avatar.sunny-cheer").forEach(function(av) { av.classList.remove("sunny-cheer"); }); }, 3250);
 }
 
 /* Talking hook (same mouth logic as v1.4.6): installed once; adds .buddy-talking on <html> only while an audio
@@ -196,9 +196,9 @@ function buddyHTML(mood) {
     }
   }
   var cls = mood === "speaking" ? "speaking" : mood === "hop" ? "hop" : mood === "celebrate" ? "celebrate" : mood === "listening" ? "listening" : "";
-  if (buddyHTML._cheerUntil && Date.now() < buddyHTML._cheerUntil) cls += " bestie-cheer";
+  if (buddyHTML._cheerUntil && Date.now() < buddyHTML._cheerUntil) cls += " sunny-cheer";
   return '<div class="buddy-wrap">' +
-    '<div class="buddy-avatar buddy-bestie bestie-c ' + cls + '" data-avatar="1">' +
+    '<div class="buddy-avatar buddy-sunny sunny-c ' + cls + '" data-avatar="1">' +
     buddySVG() +
     '<span class="buddy-emoji">\u{1F916}</span>' +
     '</div></div>';
@@ -282,7 +282,7 @@ function planNudges() {
   save();
   queuePreload(nudgeLinesAhead(s.nudge, cur));
 }
-// v1.4.18 (owner 18:01): render the lines Bestie will say next ahead of time, one at a time while she is quiet, so reminders play on time
+// v1.4.18 (owner 18:01): render the lines Sunny will say next ahead of time, one at a time while she is quiet, so reminders play on time
 const PRELOAD_Q = [];
 let preloadBusy = false;
 function queuePreload(lines) {
@@ -611,8 +611,8 @@ function show(t) {
   tab = t;
   $("#view").classList.toggle("view-session", t === "session");
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  const titles = { home: "Focus Bestie", session: "Session", log: "Log", settings: "Settings" };
-  $("#title").textContent = titles[t] || "Focus Bestie";
+  const titles = { home: "Focus Buddy", session: "Session", log: "Log", settings: "Settings" };
+  $("#title").textContent = titles[t] || "Focus Buddy";
   updateConnDot();
   ({ home: renderHome, session: renderSession, log: renderLog, settings: renderSettings })[t]();
 }
@@ -654,7 +654,7 @@ function celebrate() {
   }
   document.body.appendChild(container);
   setTimeout(() => container.remove(), 5000);
-  bestieCheer();   // v1.4.8: Bestie cheering frame (was a 0.6 s SVG hop)
+  sunnyCheer();   // v1.4.8: Sunny cheering frame (was a 0.6 s SVG hop)
 }
 
 // ---------------------------------------------------------------- Out of time
@@ -704,7 +704,7 @@ function buildStatePayload() {
   };
 }
 
-// v1.4.26 (owner 12-09 07:13): the reminders Bestie has planned, so the parent app can show them and move them
+// v1.4.26 (owner 12-09 07:13): the reminders Sunny has planned, so the parent app can show them and move them
 function plannedReminders() {
   const s = S.session, cur = curTask(), out = [];
   if (!s.active) return out;
@@ -743,7 +743,7 @@ let startFlowCancelled = false;
 const TTS_CACHE = {};
 const ACK_LINE = "Ok, got it!";
 const START_LINE = "Let me start our focus session.";
-// v1.4.18 (owner 18:17, Grok 1+4): Bestie's clip library - generic timer lines kept on the tablet as small mp3s
+// v1.4.18 (owner 18:17, Grok 1+4): Sunny's clip library - generic timer lines kept on the tablet as small mp3s
 const LIB = {};
 let libDb = null;
 function libLines() {
@@ -753,7 +753,7 @@ function libLines() {
 }
 function libOpen() {
   try {
-    const rq = indexedDB.open("bestie-lib", 1);
+    const rq = indexedDB.open("sunny-lib", 1);
     rq.onupgradeneeded = () => { rq.result.createObjectStore("clips"); };
     rq.onsuccess = () => {
       const db = rq.result;
@@ -964,7 +964,7 @@ async function processSpeakQueue() {
       }
     }
     if (!usedPc && !speakAborted) {
-      // owner 18:12: never use the tablet's built-in voice - Bestie's words stay on screen instead
+      // owner 18:12: never use the tablet's built-in voice - Sunny's words stay on screen instead
       showSayBubble(item.text);
       await new Promise(r => setTimeout(r, Math.min(playbackTimeout, 4000)));
     }
@@ -1057,24 +1057,24 @@ function playChime() {
 
 function showSpeakOverlay(text) {
   removeSpeakOverlay();
-  if (!TTS_CACHE[text]) document.documentElement.classList.add("bestie-thinking");
+  if (!TTS_CACHE[text]) document.documentElement.classList.add("sunny-thinking");
 }
 
 function removeSpeakOverlay() {
-  document.documentElement.classList.remove("bestie-thinking", "bestie-saying");
+  document.documentElement.classList.remove("sunny-thinking", "sunny-saying");
   document.querySelectorAll(".buddy-wrap[data-say]").forEach(w => w.removeAttribute("data-say"));
   const el = document.getElementById("speak-overlay");
   if (el) el.remove();
 }
 
 function showSayBubble(text) {
-  document.documentElement.classList.remove("bestie-thinking");
+  document.documentElement.classList.remove("sunny-thinking");
   document.querySelectorAll(".buddy-wrap").forEach(w => w.setAttribute("data-say", text));
-  document.documentElement.classList.add("bestie-saying");
+  document.documentElement.classList.add("sunny-saying");
 }
 
 // v1.4.28 (owner 12-13 18:21): the screen changes the moment she stops talking. "Got it! Thinking..." covers the
-// screen (no buttons to tap again) until Bestie starts her reply, the next listen opens, a sheet opens, or 25 s pass.
+// screen (no buttons to tap again) until Sunny starts her reply, the next listen opens, a sheet opens, or 25 s pass.
 let thinkTimer = null;
 function thinkingOn() {
   if (thinkTimer) clearTimeout(thinkTimer);
@@ -1681,7 +1681,7 @@ async function triggerCheckin() {
 }
 
 // ---------------------------------------------------------------- v1.4.2: Button handler with new /talk body
-// v1.4.26 (owner 12-09 07:10): one Done/help tap at a time - repeat taps while Bestie answers are ignored, so lines never pile up
+// v1.4.26 (owner 12-09 07:10): one Done/help tap at a time - repeat taps while Sunny answers are ignored, so lines never pile up
 let checkinBusy = false;
 async function handleCheckinButton(heard) {
   if (checkinBusy) return;
@@ -2107,7 +2107,7 @@ function renderSettings() {
   h += '<button class="btn danger small" data-a="reset">Reset All Data</button></div>';
 
   h += '<div class="set-group"><h3>About</h3>';
-  h += '<p class="muted">Focus Bestie v1.4.28</p>';
+  h += '<p class="muted">Focus Buddy v1.4.28</p>';
   h += '<p class="muted">Connection: ' + esc(S.connStatus) + '</p>';
   if (S.pendingSync.length) h += '<p class="muted">' + S.pendingSync.length + ' pending sync item(s)</p>';
   h += '</div>';
@@ -2164,7 +2164,7 @@ view.addEventListener("click", e => {
     toast("Connection saved.");
   } else if (a === "save-names") {
     S.settings.childName = ($("#set-child").value || "").trim() || "Alex";
-    S.settings.buddyName = ($("#set-buddy").value || "").trim() || "Bestie";
+    S.settings.buddyName = ($("#set-buddy").value || "").trim() || "Sunny";
     save();
     toast("Names saved.");
   } else if (a === "export") {
@@ -2177,7 +2177,7 @@ view.addEventListener("click", e => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast("Exported.");
   } else if (a === "reset") {
-    if (confirm("Erase ALL Focus Bestie data and start over?")) {
+    if (confirm("Erase ALL Focus Buddy data and start over?")) {
       S = fresh();
       save();
       stopSyncIntervals();
@@ -2248,7 +2248,7 @@ window.addEventListener("error", e => ev("app_error", { error: String(e.message 
 const evConfirm0 = window.confirm.bind(window);
 window.confirm = function(msg) { const ok = evConfirm0(msg); ev("confirm", { question: String(msg), answer: ok ? "OK" : "Cancel" }); return ok; };
 const evSpeak0 = speak;
-speak = function(text) { ev("bestie_says", { text: String(text || "") }); return evSpeak0(text); };
+speak = function(text) { ev("sunny_says", { text: String(text || "") }); return evSpeak0(text); };
 const evRecord0 = recordWithButton;
 recordWithButton = function(maxSec) {
   ev("mic_open", { seconds: maxSec });

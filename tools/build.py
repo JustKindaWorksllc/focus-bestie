@@ -1,4 +1,4 @@
-"""Build the iPhone web version of Focus Bestie (owner 2026-12-10) from the Android apps' www folders.
+"""Build the iPhone web version of Focus Buddy (owner 2026-12-10) from the Android apps' www folders.
 
 Output: (local path) (the tablet app) and ...\\web\\parent (the parent app), served by the
 Master at /api/focus/web/<friend key>/ and /api/focus/web/<friend key>/parent/.
@@ -75,7 +75,7 @@ def main():
         dst = os.path.join(tmp, sub) if sub else tmp
         os.makedirs(dst, exist_ok=True)
         try:
-            total += build_one(src, dst, shim, manifest, "Focus Bestie Parent" if sub else "Focus Bestie")
+            total += build_one(src, dst, shim, manifest, "Focus Buddy Parent" if sub else "Focus Buddy")
         except SystemExit:
             shutil.rmtree(tmp, ignore_errors=True)
             raise

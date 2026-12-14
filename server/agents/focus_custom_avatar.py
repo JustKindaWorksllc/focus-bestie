@@ -116,9 +116,9 @@ def _save_custom(pid, pictures):
     os.makedirs(d, exist_ok=True)
     _move_old(pid)
     for s, fr in frames.items():
-        tmp = os.path.join(d, "bestie_" + s + ".webp.part")
+        tmp = os.path.join(d, "sunny_" + s + ".webp.part")
         fr.save(tmp, "WEBP", quality=90, method=6)
-        os.replace(tmp, os.path.join(d, "bestie_" + s + ".webp"))
+        os.replace(tmp, os.path.join(d, "sunny_" + s + ".webp"))
     _icon(frames["idle"]).save(os.path.join(d, "..", "icon-192.png"))
     return sorted(pictures)
 

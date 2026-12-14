@@ -1,5 +1,5 @@
 [Unit]
-Description=Focus Bestie server
+Description=Focus Buddy server
 After=network-online.target
 Wants=network-online.target
 

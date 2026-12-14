@@ -1,8 +1,8 @@
-"""Focus Bestie public beta (owner 2026-12-13 19:43-19:46).
+"""Focus Buddy public beta (owner 2026-12-13 19:43-19:46).
 
 - 25 beta keys, one shared pool for owner and his wife; each key gives one family one year from the day it is redeemed.
 - /api/focus/join: a parent enters a key, picks one of 10 avatars (5 boy, 5 girl) and names it -> a new profile with its
-  own kid link and parent link. Bestie stays Alex's only.
+  own kid link and parent link. Sunny stays Alex's only.
 - /api/focus/beta: a request form; requests wait until owner or his wife approve them on the admin page.
 - /api/focus/beta/admin/<admin key>/: the admin page (approve or decline requests, hand out a key, revoke a key).
 
@@ -36,7 +36,7 @@ TURNSTILE_FILE = os.path.join(os.environ.get("FOCUS_SECRETS_DIR", "/srv/focus/se
 DEVICES = ("iPad", "iPhone", "Android", "Other")
 HOST = os.environ.get("FOCUS_HOST", "http://localhost:8080")  # cloud build: links in join/approval messages
 BETA_DAYS = 365
-FRAMES = ("bestie_idle.webp", "bestie_talking.webp", "bestie_listening.webp", "bestie_cheering.webp")
+FRAMES = ("sunny_idle.webp", "sunny_talking.webp", "sunny_listening.webp", "sunny_cheering.webp")
 _ORIGINS = tuple(o.strip() for o in os.environ.get("FOCUS_FORM_ORIGINS", "").split(",") if o.strip())  # sites allowed to post the beta form
 _lock = threading.Lock()
 _hits = {}
@@ -226,7 +226,7 @@ async def beta_join(request: Request):
     if consent["required"] and (b.get("consent") is not True or str(b.get("consent_version") or "") != consent["version"]):
         return JSONResponse({"error": "Please check the box to agree to the Privacy Policy and Beta Terms."}, status_code=400)
     buddy = _clean(b.get("buddy"), 20)
-    if not buddy or buddy.lower() == "bestie":  # Bestie stays Alex's only (owner 2026-12-13 19:43)
+    if not buddy or buddy.lower() == "sunny":  # Sunny stays Alex's only (owner 2026-12-13 19:43)
         buddy = _clean(av.get("name"), 20) or "Buddy"
     code = _norm_code(b.get("code"))
     h = code_hash(code)
@@ -383,7 +383,7 @@ async def beta_admin_give(key: str, request: Request):
     code = _load(CODES_FILE, {}).get(inv["id"], "")
     name = (req.get("parent") or "there") if req else to
     name = name.split(" ")[0] if "@" not in name else "there"
-    message = ("Hi " + name + "! Here's your Focus Bestie beta key: " + code + "\n\n"
+    message = ("Hi " + name + "! Here's your Focus Buddy beta key: " + code + "\n\n"
                "1. On your phone, open " + HOST + "/api/focus/join\n"
                "2. Enter the key, your child's first name, then pick a buddy and give it a name.\n"
                "3. You'll get two links: one for your child's device and one for your parent page.\n\n"
@@ -427,7 +427,7 @@ async def beta_admin_revoke(key: str, request: Request):
         _save(BETA_FILE, d)
     return {"ok": True}
 
-# Parent feedback + the team's Focus Bestie dashboard (owner 2026-12-13 20:43): agents/focus_hq.py
+# Parent feedback + the team's Focus Buddy dashboard (owner 2026-12-13 20:43): agents/focus_hq.py
 try:
     from . import focus_hq  # noqa: F401
 except Exception as _e:

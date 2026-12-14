@@ -1,6 +1,6 @@
-/* Focus Bestie parent page - web version for iPhone / iPad (owner 2026-12-10 12:58). Loaded after profile.js, before data.js.
+/* Focus Buddy parent page - web version for iPhone / iPad (owner 2026-12-10 12:58). Loaded after profile.js, before data.js.
    1. Server: the friend's key is the part of the link after /api/focus/web/ - every call goes to this same site with it.
-   2. Names: the shared parent page says "Alex" and "Bestie" - a friend's page shows the friend's own child and buddy names.
+   2. Names: the shared parent page says "Alex" and "Sunny" - a friend's page shows the friend's own child and buddy names.
       "What should she do?" and "Remind Her" use the child's name instead (boys too).
    3. Beta: a beta family's page shows "Beta access until <date>" at the top (Grok 2026-12-13).
    4. Help + Feedback (owner 2026-12-13 20:43): "?" opens short how-to steps; "Feedback" sends a note to the team.
@@ -15,12 +15,12 @@
   var buddy = W.buddy || "";
   function fix(s) {
     s = s.replace(/Alex/g, child);
-    if (buddy) s = s.replace(/Bestie/g, buddy);
+    if (buddy) s = s.replace(/Sunny/g, buddy);
     s = s.replace(/What should she do\?/g, "What should " + child + " do?");
     s = s.replace(/Remind Her\b/g, "Remind " + child);
     return s;
   }
-  var NAMES = /Alex|Bestie|What should she do|Remind Her/;
+  var NAMES = /Alex|Sunny|What should she do|Remind Her/;
   var realConfirm = window.confirm.bind(window);
   window.confirm = function (msg) { return realConfirm(fix(String(msg))); };
   var realAlert = window.alert.bind(window);
@@ -82,7 +82,7 @@
     var del = document.getElementById("pw-del"), dmsg = document.getElementById("pw-del-msg");
     if (!window.FOCUS_SYNC) { del.style.display = "none"; return; }
     del.onclick = function () {
-      if (!realConfirm("Ask the Focus Bestie team to delete all of your family's data? After that the app stops working for your child.")) return;
+      if (!realConfirm("Ask the Focus Buddy team to delete all of your family's data? After that the app stops working for your child.")) return;
       del.disabled = true;
       fetch(location.origin + "/api/focus/delete-request", { method: "POST", headers: { "Content-Type": "application/json", "x-jkw-app-key": window.FOCUS_SYNC.cloudflare.appKey }, body: JSON.stringify({ confirm: true }) })
         .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })

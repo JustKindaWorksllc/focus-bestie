@@ -1,4 +1,4 @@
-"""Focus Bestie stand-alone server for the cloud (owner 2026-12-13 21:06: Vultr Dallas 2 GB + DeepInfra + R2).
+"""Focus Buddy stand-alone server for the cloud (owner 2026-12-13 21:06: Vultr Dallas 2 GB + DeepInfra + R2).
 Claude 2026-12-13. Runs the same Focus code as the PC Master (agents/focus_buddy*.py, focus_beta.py, focus_hq.py,
 copied by tools/focus_cloud/build_server.py) with DeepInfra for chat, voices and speech (agents/focus_cloud.py).
 
@@ -14,7 +14,7 @@ from agents import focus_beta, focus_hq
 
 focus_cloud.install()
 
-app = FastAPI(title="Focus Bestie", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Focus Buddy", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(focus_buddy.router, prefix="/api")
 app.include_router(focus_buddy_voice.router, prefix="/api")
 

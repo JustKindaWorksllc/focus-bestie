@@ -1,4 +1,4 @@
-/* Focus Bestie web version for iPhone / iPad Safari (owner 2026-12-10). Loaded after profile.js, before data.js.
+/* Focus Buddy web version for iPhone / iPad Safari (owner 2026-12-10). Loaded after profile.js, before data.js.
    1. Server: the friend's key is the part of the link after /api/focus/web/ - every call goes to this same site with it.
    2. Names: a new profile starts with the friend's name and buddy name (from profile.js) and no home-network server.
    3. Recording: iPhones can't record webm/ogg - a mimeType the browser can't record is dropped (it records mp4).
@@ -14,13 +14,13 @@
     if (!saved) {
       localStorage.setItem("focusBuddy.v1", JSON.stringify({
         v: 1,
-        settings: { server: "", password: "", childName: W.name || "Friend", buddyName: W.buddy || "Bestie" },
+        settings: { server: "", password: "", childName: W.name || "Friend", buddyName: W.buddy || "Sunny" },
         log: [], pendingSync: [], connStatus: "unknown", lastCommandId: ""
       }));
     } else if (saved.settings) {  // opened before the profile had its names: take them once (a name the user typed stays)
       var changed = false;
       if (W.name && saved.settings.childName === "Friend") { saved.settings.childName = W.name; changed = true; }
-      if (W.buddy && (!saved.settings.buddyName || saved.settings.buddyName === "Bestie")) { saved.settings.buddyName = W.buddy; changed = true; }
+      if (W.buddy && (!saved.settings.buddyName || saved.settings.buddyName === "Sunny")) { saved.settings.buddyName = W.buddy; changed = true; }
       if (changed) localStorage.setItem("focusBuddy.v1", JSON.stringify(saved));
     }
   } catch (e) { /* private mode: the app keeps its own defaults */ }

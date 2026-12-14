@@ -279,7 +279,7 @@
       h += '</div>';
     }
 
-    // v1.3.1 (owner 12-09 07:13): Bestie's planned reminders - see when they happen and change their times
+    // v1.3.1 (owner 12-09 07:13): Sunny's planned reminders - see when they happen and change their times
     if (st.active) {
       var rems = (st.reminders || []).filter(function (r) { return r.at > Date.now(); });
       h += '<div class="card"><h3>&#9200; Reminders <span class="muted">' + rems.length + ' planned</span></h3>';
@@ -636,7 +636,7 @@
     function draw() {
       var t0 = Date.now(), t1 = Math.max(end, t0 + 600000);
       rems.forEach(function (r) { if (r.at > t1) t1 = r.at; });
-      var h = '<h2>&#9200; Reminder timeline</h2><p class="muted">Drag a dot along the line, or pick a new time below. Bestie plans new check-ins each time ' + esc(st.child || "Alex") + ' moves to the next task.</p>';
+      var h = '<h2>&#9200; Reminder timeline</h2><p class="muted">Drag a dot along the line, or pick a new time below. Sunny plans new check-ins each time ' + esc(st.child || "Alex") + ' moves to the next task.</p>';
       h += '<div class="tl"><div class="tl-line"></div><span class="tl-now">now</span><span class="tl-end">' + remTime(t1) + '</span>';
       rems.forEach(function (r, i) { h += '<div class="tl-dot ' + esc(r.kind) + (i % 2 ? ' lo' : '') + '" data-i="' + i + '" style="left:' + (100 * (r.at - t0) / (t1 - t0)).toFixed(2) + '%"><span>' + remTime(r.at) + '</span></div>'; });
       h += '</div>';

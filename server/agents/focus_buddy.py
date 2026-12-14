@@ -405,7 +405,7 @@ def _distress_check(text, child):
                         "i'm scared", "im scared", "someone hurt me", "help me"]
     text_lower = text.lower()
     if any(phrase in text_lower for phrase in distress_phrases):
-        add_alert('distress', message=f'{child} said: "{text}" - Focus Bestie is not an emergency service; if anyone is in danger, call 911.', child=child)
+        add_alert('distress', message=f'{child} said: "{text}" - Focus Buddy is not an emergency service; if anyone is in danger, call 911.', child=child)
         return True
     return False
 
@@ -738,7 +738,7 @@ async def checkin(request: Request, audio: UploadFile = File(...), question: str
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
 
-try:  # Focus Bestie public beta: keys, sign-up page, avatars, request form, admin page (owner 2026-12-13 19:43)
+try:  # Focus Buddy public beta: keys, sign-up page, avatars, request form, admin page (owner 2026-12-13 19:43)
     from . import focus_beta  # noqa: F401,E402  (adds its routes to this router)
 except Exception as _e:
     print(f"focus beta routes not loaded: {_e}", flush=True)

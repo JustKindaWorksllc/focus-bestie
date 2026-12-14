@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-time setup of a fresh Vultr Ubuntu 24.04 server for Focus Bestie (run as root). Claude 2026-12-13.
+# One-time setup of a fresh Vultr Ubuntu 24.04 server for Focus Buddy (run as root). Claude 2026-12-13.
 # Expects the app in /root/focus_server (copied by tools/focus_cloud/push.py) and the secrets in /root/focus_secrets.
 set -euo pipefail
 apt-get update -y

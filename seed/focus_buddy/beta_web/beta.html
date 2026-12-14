@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ask to join the Focus Bestie beta</title>
+<title>Ask to join the Focus Buddy beta</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f1ff;color:#222}
@@ -24,10 +24,10 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<header>Focus Bestie beta</header>
+<header>Focus Buddy beta</header>
 <main>
 <div class="box" id="form">
-  <p>Focus Bestie is a friendly helper that keeps kids on track with homework and routines. We're letting a small group of
+  <p>Focus Buddy is a friendly helper that keeps kids on track with homework and routines. We're letting a small group of
   families try it free for one year. Leave your email and we'll get back to you.</p>
   <p class="full hide" id="full">The beta is full right now. Join the waitlist and we'll email you when a spot opens up.</p>
   <label for="email">Your email</label>
@@ -72,7 +72,7 @@ button:disabled{opacity:.5}
         $("form").classList.add("hide");
         $("done").classList.remove("hide");
       })
-      .catch(function () { $("send").disabled = false; $("err").textContent = "Can't reach Focus Bestie right now. Please try again."; });
+      .catch(function () { $("send").disabled = false; $("err").textContent = "Can't reach Focus Buddy right now. Please try again."; });
   };
 })();
 </script>

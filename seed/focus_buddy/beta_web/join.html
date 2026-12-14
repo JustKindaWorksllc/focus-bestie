@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Join the Focus Bestie beta</title>
+<title>Join the Focus Buddy beta</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f1ff;color:#222}
@@ -35,7 +35,7 @@ button{font-size:1.1rem;font-weight:800;border:0;border-radius:14px;padding:14px
 </style>
 </head>
 <body>
-<header>Focus Bestie beta</header>
+<header>Focus Buddy beta</header>
 <main>
 <div id="form">
   <div class="box">
@@ -95,7 +95,7 @@ button{font-size:1.1rem;font-weight:800;border:0;border-radius:14px;padding:14px
       var b = document.createElement("div");
       b.className = "av";
       b.dataset.id = a.id;
-      b.innerHTML = '<img alt="" src="/api/focus/avatars/' + esc(a.id) + '/bestie_idle.webp">' + esc(a.name);
+      b.innerHTML = '<img alt="" src="/api/focus/avatars/' + esc(a.id) + '/sunny_idle.webp">' + esc(a.name);
       b.onclick = function () { pick(a.id); };
       $(a.gender === "girl" ? "girls" : "boys").appendChild(b);
     });
@@ -133,14 +133,14 @@ button{font-size:1.1rem;font-weight:800;border:0;border-radius:14px;padding:14px
         $("done").classList.remove("hide");
         window.scrollTo(0, 0);
       })
-      .catch(function () { $("go").disabled = false; $("err").textContent = "Can't reach Focus Bestie right now. Please try again."; });
+      .catch(function () { $("go").disabled = false; $("err").textContent = "Can't reach Focus Buddy right now. Please try again."; });
   };
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-share],[data-copy]");
     if (!b) return;
     var which = b.dataset.share || b.dataset.copy, url = links[which];
     if (b.dataset.share && navigator.share) {
-      navigator.share({ title: which === "kid" ? "Focus Bestie for your child" : "Focus Bestie parent page", url: url }).catch(function () {});
+      navigator.share({ title: which === "kid" ? "Focus Buddy for your child" : "Focus Buddy parent page", url: url }).catch(function () {});
       return;
     }
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = "Copied!"; });

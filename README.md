@@ -1,11 +1,11 @@
-# Focus Bestie
+# Focus Buddy
 
 A talking task buddy for kids with ADHD. The child tells the buddy what they need to get done ("shower, pajamas,
 clean my room by 8"), and the buddy turns it into a short list, counts down the time, checks in kindly along the
 way, and cheers when everything is done. A parent page lets a grown-up watch progress, send a reminder, add time,
 manage saved tasks and routines, and get alerts if the child runs out of time or sounds upset.
 
-This repository is the source code of the Focus Bestie app. It is released under the MIT license (see LICENSE).
+This repository is the source code of the Focus Buddy app. It is released under the MIT license (see LICENSE).
 A hosted version is run by JustKindaWorks LLC at [mindontime.com](https://mindontime.com); its servers, keys and
 family data are not part of this repository.
 
@@ -19,7 +19,7 @@ family data are not part of this repository.
 
 | Folder | What it is |
 | --- | --- |
-| `server/` | The Focus Bestie server (Python, FastAPI). Families, sessions, reminders, alerts, the buddy's chat, voice and speech-to-text, the parent dashboard, beta sign-up, custom buddy pictures, delete-data requests. |
+| `server/` | The Focus Buddy server (Python, FastAPI). Families, sessions, reminders, alerts, the buddy's chat, voice and speech-to-text, the parent dashboard, beta sign-up, custom buddy pictures, delete-data requests. |
 | `apps/tablet/` | The child's app (plain HTML/JS in `www/`, wrapped with Capacitor for Android). |
 | `apps/parent/` | The parent's app (same setup). |
 | `tools/` | `build.py` builds the web versions of both apps into `data/`; `add_friend.py` adds a family and makes its links; `beta_keys.py` makes beta sign-up codes. |
@@ -31,7 +31,7 @@ You need Python 3.12 and, for the buddy's brain and voice, an account with an AI
 OpenAI-style chat model, Orpheus text-to-speech and Whisper speech-to-text. The code uses DeepInfra by default.
 
 ```bash
-git clone <this repo> focus-bestie && cd focus-bestie
+git clone <this repo> focus-buddy && cd focus-buddy
 python -m venv .venv && . .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r server/requirements.txt
 
@@ -76,7 +76,7 @@ plus an optional nightly backup to S3-compatible storage (`backup_r2.py`).
 - A parent can ask for their family's data to be deleted from the parent page (Help > Delete our data).
 - Custom buddy pictures are meant to be cartoons made by the parent's own AI; please don't upload photos of real people.
 
-If you run Focus Bestie for other families, you are responsible for your own privacy policy, consent and the laws
+If you run Focus Buddy for other families, you are responsible for your own privacy policy, consent and the laws
 that apply to you (for example COPPA in the US).
 
 ## Contributing

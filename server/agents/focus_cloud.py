@@ -1,4 +1,4 @@
-"""Focus Bestie on the cloud server (owner 2026-12-13 21:06: Vultr Dallas + DeepInfra + R2). Claude 2026-12-13.
+"""Focus Buddy on the cloud server (owner 2026-12-13 21:06: Vultr Dallas + DeepInfra + R2). Claude 2026-12-13.
 
 Plugs DeepInfra in where the PC uses its own GPU, without changing the PC files:
 - the buddy's chat model   -> DeepInfra OpenAI-compatible chat (Qwen3)        replaces focus_buddy_voice.llm_json's URL

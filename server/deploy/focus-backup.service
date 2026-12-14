@@ -1,5 +1,5 @@
 [Unit]
-Description=Focus Bestie backup to R2
+Description=Focus Buddy backup to R2
 [Service]
 Type=oneshot
 User=focus
