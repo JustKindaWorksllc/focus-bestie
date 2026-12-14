@@ -50,9 +50,9 @@
     document.body.insertBefore(bar, document.body.firstChild);
   }
   var HELP = [
-    ["1. Add your child's tasks", "Settings > Edit saved tasks & routines. Type the usual tasks, one per line (like \"Brush teeth\"), and group them into routines (like \"After school\")."],
-    ["2. Set up your child's device", "Open your child's link on their tablet or phone and add it to the home screen. Their buddy talks with them there."],
-    ["3. Start a session", "Controls > Start a Session. Tap saved tasks or a routine, then Let's Go. The buddy walks your child through each task."],
+    ["1. Add your child's tasks", "Controls > Edit saved tasks & routines. Type the usual tasks, one per line (like \"Brush teeth\"), and group them into routines (like \"After school\")."],
+    ["2. Set up your child's device", "Open your child's link on their tablet or phone and add it to the home screen. iPhone or iPad (Safari): Share > Add to Home Screen. Android (Chrome): the \u22ee menu at the top right > Install app (or Add to Home screen, or Install and create shortcut), then pick Install. Their buddy talks with them there."],
+    ["3. Start a session", "Controls > Start a Session. Tap saved tasks or a routine, pick a Done by time, then Start Session. The buddy walks your child through each task."],
     ["4. Watch how it's going", "The Live tab shows the task your child is on and how they're doing."],
     ["5. Send a reminder", "Controls > Remind Now sends one right away. You can also pick a time for later."],
     ["Questions or ideas?", "Tap Feedback at the top. We read every note."]
@@ -126,7 +126,8 @@
       return '<label style="display:block;margin:8px 0 2px;font-weight:700">' + s[1] + '</label><input type="file" id="pw-bd-' + s[0] + '" accept="image/png,image/jpeg,image/webp" style="width:100%">';
     }).join("");
     sheet('<h2 style="margin:0 0 6px;font-size:1.2rem">Make your own buddy</h2>' +
-      '<p style="margin:0 0 8px">1. Copy this and paste it into your own AI picture app (fill in the [brackets] with your child):</p>' +
+      '<p style="margin:0 0 8px">You can make a one-of-a-kind buddy with any AI picture app you like (ChatGPT, Gemini, or another).</p>' +
+      '<p style="margin:0 0 8px">1. Copy this prompt and paste it into your AI app. Change the words in [brackets] to describe a character your kid will love - their favorite colors, animals, outfits or hobbies:</p>' +
       '<textarea id="pw-bd-prompt" readonly style="width:100%;min-height:150px;box-sizing:border-box;padding:10px;border:2px solid #d9d4ff;border-radius:12px;font:14px system-ui,sans-serif">' + esc(BUDDY_PROMPT) + '</textarea>' +
       '<button id="pw-bd-copy" style="width:100%;margin-top:6px;padding:10px;border:0;border-radius:12px;background:#ece9ff;color:#4b3cc4;font:700 15px system-ui,sans-serif">Copy</button>' +
       '<p style="margin:12px 0 0">2. Save the pictures and add them here. Cartoons only, please - no photos of real people. PNG, JPG or WebP, 2 MB each at most.</p>' + inputs +
