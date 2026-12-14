@@ -1,0 +1,13 @@
+{
+  "appId": "com.example.focusbuddy",
+  "appName": "Focus Bestie",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

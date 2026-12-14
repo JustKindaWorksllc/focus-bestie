@@ -1,0 +1,12 @@
+# Runtime data and keys - never commit these
+data/
+secrets/
+*.env
+!server/deploy/focus.env.example
+# Python / editor leftovers
+__pycache__/
+*.pyc
+*.bak-*
+*.tmp
+*.part
+node_modules/

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ask to join the Focus Bestie beta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f1ff;color:#222}
+header{background:#6c5ce7;color:#fff;padding:16px 20px;font-size:1.3rem;font-weight:800}
+main{max-width:560px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(80,60,180,.08)}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,textarea,select{width:100%;font-size:1.05rem;padding:12px;border:2px solid #d9d4ff;border-radius:12px;font-family:inherit}
+textarea{min-height:90px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#6c5ce7}
+button{font-size:1.1rem;font-weight:800;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;background:#6c5ce7;color:#fff;width:100%;margin-top:16px}
+button:disabled{opacity:.5}
+.err{color:#c0392b;font-weight:700;margin-top:10px;min-height:1.2em}
+.trap{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.hide{display:none}
+.full{background:#fff4d6;border-radius:12px;padding:10px 12px;font-weight:700}
+#ts{margin-top:14px}
+</style>
+</head>
+<body>
+<header>Focus Bestie beta</header>
+<main>
+<div class="box" id="form">
+  <p>Focus Bestie is a friendly helper that keeps kids on track with homework and routines. We're letting a small group of
+  families try it free for one year. Leave your email and we'll get back to you.</p>
+  <p class="full hide" id="full">The beta is full right now. Join the waitlist and we'll email you when a spot opens up.</p>
+  <label for="email">Your email</label>
+  <input id="email" type="email" maxlength="120" autocomplete="email">
+  <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" tabindex="-1" autocomplete="off"></div>
+  <div id="ts"></div>
+  <button id="send">Ask to join</button>
+  <div class="err" id="err"></div>
+</div>
+<div class="box hide" id="done">
+  <h2>Thanks!</h2>
+  <p id="done-text">We got your request. When a spot opens up we'll email you a beta key and how to start.</p>
+</div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var API = "/api/focus/beta/";
+  var token = "";
+  fetch(API + "status").then(function (r) { return r.json(); }).then(function (s) {
+    if (!s.open) { $("full").classList.remove("hide"); $("send").textContent = "Join the waitlist"; }
+    if (s.turnstile) {
+      window.onTs = function () { turnstile.render("#ts", { sitekey: s.turnstile, callback: function (t) { token = t; } }); };
+      var sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTs&render=explicit";
+      document.head.appendChild(sc);
+    }
+  }).catch(function () {});
+  $("send").onclick = function () {
+    $("err").textContent = "";
+    var body = {};
+    ["email", "website"].forEach(function (k) { body[k] = $(k).value.trim(); });
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) { $("err").textContent = "Please add an email we can reach you at."; return; }
+    body.turnstile = token;
+    $("send").disabled = true;
+    fetch(API + "request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        $("send").disabled = false;
+        if (!x.ok) { $("err").textContent = x.d.error || "Something went wrong. Please try again."; if (window.turnstile) { turnstile.reset("#ts"); token = ""; } return; }
+        if (x.d.waitlist) $("done-text").textContent = "You're on the waitlist. We'll email you a beta key as soon as a spot opens up.";
+        $("form").classList.add("hide");
+        $("done").classList.remove("hide");
+      })
+      .catch(function () { $("send").disabled = false; $("err").textContent = "Can't reach Focus Bestie right now. Please try again."; });
+  };
+})();
+</script>
+</body>
+</html>

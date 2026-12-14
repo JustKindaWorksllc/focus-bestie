@@ -1,0 +1,20 @@
+[Unit]
+Description=Focus Bestie server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=focus
+WorkingDirectory=/srv/focus/app
+EnvironmentFile=/srv/focus/focus.env
+ExecStart=/srv/focus/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8080 --workers 1 --proxy-headers
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/focus/data /tmp
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

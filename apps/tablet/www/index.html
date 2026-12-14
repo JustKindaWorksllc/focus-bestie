@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6c5ce7">
+<meta name="version" content="1.4.28">
+<title>Focus Bestie</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top">
+  <h1 id="title">Focus Bestie</h1>
+  <div class="top-right"><span id="clock"></span><div id="topinfo"></div></div>
+</header>
+<main id="view"></main>
+<nav id="tabs">
+  <button data-tab="home" class="on"><span>&#127912;</span>Home</button>
+  <button data-tab="session"><span>&#9200;</span>Session</button>
+  <button data-tab="settings"><span>&#9881;</span>Settings</button>
+</nav>
+<div id="modal" class="hidden"><div id="sheet"></div></div>
+<div id="toast" class="hidden"></div>
+<script src="data.js"></script>
+<script src="sync-config.js"></script>
+<script src="native.js"></script>
+<script src="app.js"></script>
+<script src="keepawake.js"></script>
+</body>
+</html>

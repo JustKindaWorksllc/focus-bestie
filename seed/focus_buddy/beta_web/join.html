@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join the Focus Bestie beta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f1ff;color:#222}
+header{background:#6c5ce7;color:#fff;padding:16px 20px;font-size:1.3rem;font-weight:800}
+main{max-width:720px;margin:0 auto;padding:16px}
+.box{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px rgba(80,60,180,.08)}
+h2{margin:0 0 10px;font-size:1.15rem}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input{width:100%;font-size:1.1rem;padding:12px;border:2px solid #d9d4ff;border-radius:12px}
+input:focus{outline:none;border-color:#6c5ce7}
+#code{text-transform:uppercase;letter-spacing:2px;font-family:ui-monospace,monospace}
+.row-label{font-weight:700;color:#6c5ce7;margin:14px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.av{border:3px solid transparent;border-radius:14px;background:#f7f6ff;padding:4px;cursor:pointer;text-align:center;font-size:.85rem}
+.av img{width:100%;height:auto;display:block}
+.av.on{border-color:#6c5ce7;background:#ece9ff}
+button{font-size:1.1rem;font-weight:800;border:0;border-radius:14px;padding:14px 18px;cursor:pointer}
+.primary{background:#6c5ce7;color:#fff;width:100%;margin-top:16px}
+.primary:disabled{opacity:.5}
+.sec{background:#ece9ff;color:#4b3cc4;margin:6px 6px 0 0}
+.err{color:#c0392b;font-weight:700;margin-top:10px;min-height:1.2em}
+.link{word-break:break-all;font-size:.8rem;color:#666;margin-top:8px}
+.warn{background:#fff4d6;border-radius:12px;padding:12px;font-weight:600}
+.hide{display:none}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.95rem}
+.consent input{width:auto;margin-top:4px;transform:scale(1.3)}
+.consent.hide{display:none}
+@media (max-width:480px){.grid{grid-template-columns:repeat(5,1fr);gap:4px}.av{font-size:.7rem;padding:2px}}
+</style>
+</head>
+<body>
+<header>Focus Bestie beta</header>
+<main>
+<div id="form">
+  <div class="box">
+    <h2>1. Your beta key</h2>
+    <input id="code" placeholder="BETA-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <label for="kid">Your child's first name (a nickname is fine)</label>
+    <input id="kid" maxlength="40" autocomplete="off">
+  </div>
+  <div class="box">
+    <h2>2. Pick a buddy</h2>
+    <div class="row-label">Boys</div>
+    <div class="grid" id="boys"></div>
+    <div class="row-label">Girls</div>
+    <div class="grid" id="girls"></div>
+    <label for="buddy">3. Name your buddy</label>
+    <input id="buddy" maxlength="20" autocomplete="off">
+  </div>
+  <label class="consent hide" id="consent-box"><input type="checkbox" id="consent"><span>I am this child's parent or legal guardian, I am 18 or older, and I agree to the <a id="privacy-link" target="_blank" rel="noopener">Privacy Policy</a> and the <a id="terms-link" target="_blank" rel="noopener">Beta Terms</a>.</span></label>
+  <button class="primary" id="go">Start my beta</button>
+  <div class="err" id="err"></div>
+</div>
+<div id="done" class="hide">
+  <div class="box">
+    <h2 id="done-title">All set!</h2>
+    <p id="done-until"></p>
+    <p class="warn">Save both links now. We can't show them again, and anyone with a link can see your child's tasks.</p>
+  </div>
+  <div class="box">
+    <h2>Your child's device</h2>
+    <p>Open this link on your child's phone or tablet, then tap Share &gt; Add to Home Screen.</p>
+    <button class="sec" data-share="kid">Send link</button><button class="sec" data-copy="kid">Copy</button>
+    <div class="link" id="kid-link"></div>
+  </div>
+  <div class="box">
+    <h2>Your parent page</h2>
+    <p>Open it on your phone and add it to your Home Screen too.</p>
+    <button class="sec" id="open-parent">Open parent page</button><button class="sec" data-share="parent">Send link</button><button class="sec" data-copy="parent">Copy</button>
+    <div class="link" id="parent-link"></div>
+  </div>
+</div>
+</main>
+<script>
+(function () {
+  var picked = null, avatars = [], links = {}, nameEdited = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function pick(id) {
+    picked = id;
+    document.querySelectorAll(".av").forEach(function (b) { b.classList.toggle("on", b.dataset.id === id); });
+    var a = avatars.filter(function (x) { return x.id === id; })[0];
+    if (a && !nameEdited) $("buddy").value = a.name;
+  }
+  $("buddy").addEventListener("input", function () { nameEdited = $("buddy").value.trim() !== ""; });
+  fetch("/api/focus/avatars").then(function (r) { return r.json(); }).then(function (d) {
+    avatars = d.avatars || [];
+    avatars.forEach(function (a) {
+      var b = document.createElement("div");
+      b.className = "av";
+      b.dataset.id = a.id;
+      b.innerHTML = '<img alt="" src="/api/focus/avatars/' + esc(a.id) + '/bestie_idle.webp">' + esc(a.name);
+      b.onclick = function () { pick(a.id); };
+      $(a.gender === "girl" ? "girls" : "boys").appendChild(b);
+    });
+  });
+  var consent = { required: false, version: "" };
+  fetch("/api/focus/join/consent").then(function (r) { return r.json(); }).then(function (c) {
+    consent = c;
+    if (c.required) {
+      $("privacy-link").href = c.privacy_url; $("terms-link").href = c.terms_url;
+      $("consent-box").classList.remove("hide");
+    }
+  }).catch(function () {});
+  $("go").onclick = function () {
+    $("err").textContent = "";
+    var body = { code: $("code").value, kid: $("kid").value.trim(), avatar: picked, buddy: $("buddy").value.trim() };
+    if (!body.code.trim()) { $("err").textContent = "Please enter your beta key."; return; }
+    if (!body.kid) { $("err").textContent = "Please add your child's first name."; return; }
+    if (!picked) { $("err").textContent = "Please pick a buddy."; return; }
+    if (consent.required) {
+      if (!$("consent").checked) { $("err").textContent = "Please check the box to agree to the Privacy Policy and Beta Terms."; return; }
+      body.consent = true; body.consent_version = consent.version;
+    }
+    $("go").disabled = true;
+    fetch("/api/focus/join", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (x) {
+        $("go").disabled = false;
+        if (!x.ok) { $("err").textContent = x.d.error || "Something went wrong. Please try again."; return; }
+        links = { kid: x.d.kid_link, parent: x.d.parent_link };
+        $("done-title").textContent = "All set! " + x.d.buddy + " is ready for " + x.d.kid + ".";
+        $("done-until").textContent = "Your free beta runs until " + new Date(x.d.expires + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) + ".";
+        $("kid-link").textContent = links.kid;
+        $("parent-link").textContent = links.parent;
+        $("form").classList.add("hide");
+        $("done").classList.remove("hide");
+        window.scrollTo(0, 0);
+      })
+      .catch(function () { $("go").disabled = false; $("err").textContent = "Can't reach Focus Bestie right now. Please try again."; });
+  };
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-share],[data-copy]");
+    if (!b) return;
+    var which = b.dataset.share || b.dataset.copy, url = links[which];
+    if (b.dataset.share && navigator.share) {
+      navigator.share({ title: which === "kid" ? "Focus Bestie for your child" : "Focus Bestie parent page", url: url }).catch(function () {});
+      return;
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.textContent = "Copied!"; });
+  });
+  $("open-parent").onclick = function () { window.open(links.parent, "_blank"); };
+})();
+</script>
+</body>
+</html>

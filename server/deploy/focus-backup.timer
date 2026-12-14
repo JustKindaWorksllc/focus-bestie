@@ -1,0 +1,7 @@
+[Unit]
+Description=Nightly Focus Bestie backup to R2
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Chicago
+Persistent=true
+[Install]
+WantedBy=timers.target

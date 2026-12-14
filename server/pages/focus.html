@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Bestie dashboard</title>
+<!-- Focus Bestie dashboard (owner 2026-12-13 20:43): families and use, beta keys and requests, parent feedback tickets, sales.
+     Cloud copy: served at /api/focus/hq/<admin key>/ by the Worker; reads data and ticket next to it. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f1ff;color:#222}
+header{background:#6c5ce7;color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.3rem}
+header a{color:#fff;opacity:.85;font-size:.9rem}
+#updated{margin-left:auto;font-size:.85rem;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(80,60,180,.08)}
+.kpi b{display:block;font-size:1.8rem;color:#4b3cc4}
+.kpi span{font-size:.85rem;color:#666}
+.box{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(80,60,180,.08)}
+.box h2{margin:0 0 10px;font-size:1.1rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #eee;vertical-align:top}
+th{color:#666;font-weight:600}
+.muted{color:#777;font-size:.85rem}
+.tag{display:inline-block;padding:2px 8px;border-radius:8px;font-size:.78rem;font-weight:700;background:#ece9ff;color:#4b3cc4}
+.tag.open{background:#fff4d6;color:#8a5a00}
+.tag.done{background:#e3f6e8;color:#1e8449}
+.tag.off{background:#fde2e2;color:#a33}
+.ticket{border-bottom:1px solid #eee;padding:10px 0}
+.ticket p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+td{overflow-wrap:anywhere}
+button{border:0;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;background:#6c5ce7;color:#fff}
+button.light{background:#eee;color:#333}
+#err{color:#c0392b;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Focus Bestie dashboard</h1><span id="updated"></span></header>
+<main>
+<div id="err"></div>
+<div class="kpis" id="kpis"></div>
+<div class="box"><h2>Feedback tickets from parents</h2><div id="tickets"></div></div>
+<div class="box"><h2>Families</h2><div id="families"></div></div>
+<div class="box"><h2>Beta</h2><div id="beta"></div></div>
+<div class="box"><h2>Sales</h2><div id="sales"></div></div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function when(s) { return s ? esc(String(s).replace("T", " ").slice(0, 16)) : "never"; }
+  function kpi(n, label) { return '<div class="kpi"><b>' + esc(n) + '</b><span>' + esc(label) + '</span></div>'; }
+  function load() {
+    fetch("data").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(function (d) {
+      $("err").textContent = "";
+      $("updated").textContent = "Updated " + d.updated.replace("T", " ").slice(0, 16);
+      var t = d.totals, k = d.beta.keys;
+      $("kpis").innerHTML = kpi(t.families, "families") + kpi(t.active_week, "active this week") + kpi(t.sessions_week, "sessions this week") +
+        kpi(t.checkins_week, "check-ins this week") + kpi(t.open_tickets, "open feedback tickets") + kpi(k.unused, "beta keys left") +
+        kpi(d.beta.waiting, "requests waiting") + kpi("$" + d.sales.monthly, "sales this month");
+      $("tickets").innerHTML = d.tickets.length ? d.tickets.map(function (x) {
+        return '<div class="ticket"><b>' + esc(x.id) + '</b> <span class="tag ' + (x.status === "done" ? "done" : "open") + '">' + (x.status === "done" ? "Done" : "Open") + '</span> ' +
+          esc(x.family) + ' <span class="muted">' + when(x.at) + '</span><p>' + esc(x.text) + '</p>' +
+          '<button class="' + (x.status === "done" ? "light" : "") + '" data-id="' + esc(x.id) + '" data-to="' + (x.status === "done" ? "open" : "done") + '">' +
+          (x.status === "done" ? "Open again" : "Mark done") + '</button></div>';
+      }).join("") : '<p class="muted">No feedback yet. Parents send it with the Feedback button on their parent page.</p>';
+      $("families").innerHTML = '<table><tr><th>Family</th><th>Buddy</th><th>Type</th><th>Last active</th><th>Sessions (week / 60 days)</th><th>Tasks done (week)</th><th>Check-ins (week)</th><th>App opens (week)</th><th>Beta until</th></tr>' +
+        d.families.map(function (f) {
+          var u = f.usage;
+          return '<tr><td><b>' + esc(f.name) + '</b></td><td>' + esc(f.buddy) + '</td><td>' + esc(f.kind) + (f.revoked ? ' <span class="tag off">Revoked</span>' : '') + '</td><td>' + when(u.last) +
+            '</td><td>' + u.week.session_start + ' / ' + u.all.session_start + '</td><td>' + u.week.task_done + '</td><td>' + u.week.checkin_heard + '</td><td>' + u.week.app_open +
+            '</td><td>' + esc(f.expires || "-") + '</td></tr>';
+        }).join("") + '</table>';
+      $("beta").innerHTML = '<p>' + k.unused + ' keys left - ' + k.given + ' given, not used yet - ' + k.used + ' in use - ' + k.revoked + ' revoked</p>' +
+        '<p class="muted">' + d.beta.waiting + ' requests waiting (' + d.beta.waitlist + ' on the waitlist). Approve them on the beta admin page.</p>' +
+        (d.beta.requests.length ? '<table><tr><th>Email</th><th>Asked</th><th></th></tr>' + d.beta.requests.map(function (r) {
+          return '<tr><td>' + esc(r.email) + '</td><td>' + when(r.at) + '</td><td>' + (r.waitlist ? '<span class="tag">Waitlist</span>' : '') + '</td></tr>';
+        }).join("") + '</table>' : '');
+      $("sales").innerHTML = '<p><b>' + d.sales.paying_families + '</b> paying families - <b>$' + d.sales.monthly + '</b> this month</p><p class="muted">' + esc(d.sales.note) + '</p>';
+    }).catch(function (e) { $("err").textContent = "Can't load the dashboard: " + e.message; });
+  }
+  $("tickets").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-id]");
+    if (!b) return;
+    fetch("ticket", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: b.dataset.id, status: b.dataset.to }) })
+      .then(load);
+  });
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>

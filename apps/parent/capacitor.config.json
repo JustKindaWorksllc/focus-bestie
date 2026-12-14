@@ -1,0 +1,13 @@
+{
+  "appId": "com.example.focusbuddyparent",
+  "appName": "Focus Buddy Parent",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
