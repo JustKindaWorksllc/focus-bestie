@@ -7,6 +7,7 @@ The apps' own files are only read, never changed. Run again after every tablet o
 """
 import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the repo folder
+import re
 import shutil
 import sys
 import time
@@ -21,6 +22,9 @@ ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
 ICON_FILES = ("icon-192.png", "icon-512.png", "icon-any-192.png", "icon-any-512.png")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DST = os.path.join(ROOT, "data", "focus_buddy", "web")
+# Cloudflare tells phones to keep .js/.css for 4 hours (owner 2026-12-14 16:30 did not see the new Settings card), so every
+# build stamps its script/style links with ?v=<build time>; index.html itself is no-cache, so phones load the new files at once.
+VER = time.strftime("%Y%m%d%H%M%S")
 KEEP = (".html", ".js", ".css", ".png", ".webp", ".jpg", ".svg", ".mp3", ".wav", ".json")
 
 HEAD = """<meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,6 +66,7 @@ def build_one(src, dst, shim, manifest, title, icon):
             sys.exit(src + "\\index.html changed shape (" + anchor.strip() + ") - update tools\\focus_web\\build.py")
     html = html.replace("</title>\n", "</title>\n" + HEAD.format(title=title), 1)
     html = html.replace('<script src="data.js"></script>', SCRIPTS.format(shim=shim) + '<script src="data.js"></script>', 1)
+    html = re.sub(r'((?:src|href)=")([A-Za-z0-9_-]+\.(?:js|css))"', lambda m: m.group(1) + m.group(2) + "?v=" + VER + '"', html)
     open(index, "w", encoding="utf-8", newline="\n").write(html)
     shutil.copy2(os.path.join(HERE, shim), os.path.join(dst, shim))
     shutil.copy2(os.path.join(HERE, manifest), os.path.join(dst, "manifest.webmanifest"))
