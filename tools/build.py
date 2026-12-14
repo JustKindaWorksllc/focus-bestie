@@ -12,10 +12,13 @@ import sys
 import time
 
 APPS = [  # (www folder, sub folder in the web build, shim, manifest)
-    (os.path.join(ROOT, "apps", "tablet", "www"), "", "ios-web.js", "manifest.webmanifest"),
-    (os.path.join(ROOT, "apps", "parent", "www"), "parent", "parent-web.js", "manifest-parent.webmanifest"),
+    (os.path.join(ROOT, "apps", "tablet", "www"), "", "ios-web.js", "manifest.webmanifest", "kid"),
+    (os.path.join(ROOT, "apps", "parent", "www"), "parent", "parent-web.js", "manifest-parent.webmanifest", "parent"),
 ]
-ICON = os.path.join(ROOT, "apps", "tablet", "icon.png")
+# Home-screen icons: the word "Focus" with a clock for the o (owner 2026-12-14 15:24, Kid B + Parent B).
+# icon-192/512 fill the square (maskable, and the iPhone icon); icon-any-192/512 have rounded corners.
+ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")
+ICON_FILES = ("icon-192.png", "icon-512.png", "icon-any-192.png", "icon-any-512.png")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DST = os.path.join(ROOT, "data", "focus_buddy", "web")
 KEEP = (".html", ".js", ".css", ".png", ".webp", ".jpg", ".svg", ".mp3", ".wav", ".json")
@@ -47,7 +50,7 @@ def copy_www(src, dst):
     return n
 
 
-def build_one(src, dst, shim, manifest, title):
+def build_one(src, dst, shim, manifest, title, icon):
     cfg = open(os.path.join(src, "sync-config.js"), encoding="utf-8").read()
     if "appKey" in cfg or "clientSecret" in cfg:
         sys.exit(src + "\\sync-config.js has a baked key in it (an app build is running?) - not copying. Try again later.")
@@ -62,8 +65,9 @@ def build_one(src, dst, shim, manifest, title):
     open(index, "w", encoding="utf-8", newline="\n").write(html)
     shutil.copy2(os.path.join(HERE, shim), os.path.join(dst, shim))
     shutil.copy2(os.path.join(HERE, manifest), os.path.join(dst, "manifest.webmanifest"))
-    shutil.copy2(ICON, os.path.join(dst, "icon-192.png"))
-    return n + 3
+    for f in ICON_FILES:
+        shutil.copy2(os.path.join(ICONS, icon + "-" + f), os.path.join(dst, f))
+    return n + 2 + len(ICON_FILES)
 
 
 def main():
@@ -71,11 +75,11 @@ def main():
     if os.path.exists(tmp):
         shutil.rmtree(tmp)
     total = 0
-    for src, sub, shim, manifest in APPS:
+    for src, sub, shim, manifest, icon in APPS:
         dst = os.path.join(tmp, sub) if sub else tmp
         os.makedirs(dst, exist_ok=True)
         try:
-            total += build_one(src, dst, shim, manifest, "Focus Buddy Parent" if sub else "Focus Buddy")
+            total += build_one(src, dst, shim, manifest, "Focus Buddy Parent" if sub else "Focus Buddy", icon)
         except SystemExit:
             shutil.rmtree(tmp, ignore_errors=True)
             raise

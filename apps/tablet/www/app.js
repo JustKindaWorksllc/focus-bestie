@@ -2260,7 +2260,7 @@ recordWithButton = function(maxSec) {
 const evListen0 = listenAnswer;
 listenAnswer = async function(sec) {
   const r = await evListen0(sec);
-  ev("addie_said", { text: r === null ? "(cancelled)" : String(r || ""), to: "reminder question" });
+  ev("kid_said", { text: r === null ? "(cancelled)" : String(r || ""), to: "reminder question" });
   return r;
 };
 const evAlert0 = postAlert;
