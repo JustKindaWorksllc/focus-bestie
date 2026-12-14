@@ -2,7 +2,8 @@
 
 A talking task buddy for kids with ADHD. The child tells the buddy what they need to get done ("shower, pajamas,
 clean my room by 8"), and the buddy turns it into a short list, counts down the time, checks in kindly along the
-way, and cheers when everything is done. A parent page lets a grown-up watch progress, send a reminder, add time,
+way, and cheers when everything is done. The child can run it on their own; no grown-up needs to supervise.
+A parent page lets a grown-up watch progress, send a reminder, add time,
 manage saved tasks and routines, and get alerts if the child runs out of time or sounds upset.
 
 This repository is the source code of the Focus Buddy app. It is released under the MIT license (see LICENSE).

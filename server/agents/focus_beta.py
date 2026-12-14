@@ -309,6 +309,12 @@ async def beta_request(request: Request):
         waitlist = _keys_left(d) == 0  # all keys handed out: the request joins the waitlist (Grok 19:45)
         d["requests"].append({"id": "r" + secrets.token_hex(4), "at": _now(), "status": "waiting", "waitlist": waitlist, **f})
         _save(BETA_FILE, d)
+        waiting = sum(1 for r in d["requests"] if r.get("status") == "waiting")
+    try:  # Team Room notice, counts only (owner 2026-12-14 14:56): agents/focus_beta_mail.py
+        from . import focus_beta_mail
+        threading.Thread(target=focus_beta_mail.notify_new_request, args=(waitlist, waiting), daemon=True).start()
+    except Exception as e:
+        print("focus beta notice not started:", e, flush=True)
     return _cors(request, JSONResponse({"ok": True, "waitlist": waitlist}))
 
 
@@ -337,7 +343,7 @@ async def beta_admin_data(key: str):
     profiles = _load(PROFILES_FILE, {"profiles": {}}).get("profiles") or {}
     invites = []
     for i in d["invites"]:
-        x = {k: i.get(k) for k in ("id", "status", "given_to", "given_by", "given_at", "request", "redeemed", "expires", "revoked_by")}
+        x = {k: i.get(k) for k in ("id", "status", "given_to", "given_by", "given_at", "request", "redeemed", "expires", "revoked_by", "emailed_at")}
         if i.get("status") in ("unused", "given"):
             x["code"] = codes.get(i.get("id"), "")
         p = profiles.get(i.get("profile") or "") or {}
@@ -370,7 +376,13 @@ async def beta_admin_give(key: str, request: Request):
             req = next((r for r in d["requests"] if r.get("id") == b.get("request") and r.get("status") == "waiting"), None)
             if not req:
                 return JSONResponse({"error": "That request is not waiting any more."}, status_code=404)
-        to = ((req["parent"] + " <" + req["email"] + ">") if req.get("parent") else req["email"]) if req else _clean(b.get("to"), 80)
+        if req:
+            to = (req["parent"] + " <" + req["email"] + ">") if req.get("parent") else req["email"]
+        else:  # a key for someone owner adds by hand: name + email (owner 2026-12-14 14:56)
+            gname, gmail = _clean(b.get("to"), 80), _clean(b.get("email"), 120)
+            if gmail and not re.fullmatch(r"[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+", gmail):
+                return JSONResponse({"error": "That email address doesn't look right."}, status_code=400)
+            to = (gname + " <" + gmail + ">") if (gname and gmail) else (gname or gmail)
         if not to:
             return JSONResponse({"error": "Who is this key for?"}, status_code=400)
         inv = next((i for i in d["invites"] if i.get("status") == "unused"), None)
@@ -381,14 +393,21 @@ async def beta_admin_give(key: str, request: Request):
             req.update({"status": "approved", "invite": inv["id"], "decided_by": by, "decided_at": _now()})
         _save(BETA_FILE, d)
     code = _load(CODES_FILE, {}).get(inv["id"], "")
-    name = (req.get("parent") or "there") if req else to
-    name = name.split(" ")[0] if "@" not in name else "there"
-    message = ("Hi " + name + "! Here's your Focus Buddy beta key: " + code + "\n\n"
-               "1. On your phone, open " + HOST + "/api/focus/join\n"
-               "2. Enter the key, your child's first name, then pick a buddy and give it a name.\n"
-               "3. You'll get two links: one for your child's device and one for your parent page.\n\n"
-               "The beta is free for one year from the day you sign up. Thanks for helping us test it!")
-    return {"invite": inv["id"], "code": code, "to": to, "message": message}
+    name = (req.get("parent") or "") if req else _clean(b.get("to"), 80)
+    name = name.split(" ")[0] if (name and "@" not in name) else "there"
+    from . import focus_beta_mail
+    subject, message = focus_beta_mail.key_email(name, code)
+    out = {"invite": inv["id"], "code": code, "to": to, "subject": subject, "message": message}
+    # the owner's Approve / Give click sends this one email from hello@ (owner 2026-12-14 14:56)
+    out.update(await run_in_threadpool(focus_beta_mail.send_key_email, to, name, code))
+    if out.get("emailed"):
+        with _lock:
+            d = _beta()
+            for i in d["invites"]:
+                if i.get("id") == inv["id"]:
+                    i["emailed_at"] = _now()
+            _save(BETA_FILE, d)
+    return out
 
 
 @router.post("/focus/beta/admin/{key}/decline")

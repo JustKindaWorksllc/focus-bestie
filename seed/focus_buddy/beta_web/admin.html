@@ -33,8 +33,8 @@ textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:2px solid 
   <p class="muted">Sign-up page: <span id="join"></span><br>Request form: <span id="form"></span></p>
 </div>
 <div class="box" id="msg">
-  <h2>Ready to send</h2>
-  <p class="muted">Copy this into an email or text to them. Nothing is sent automatically.</p>
+  <h2 id="msg-head">Ready to send</h2>
+  <p class="muted" id="msg-note">Copy this into an email or text to them.</p>
   <textarea id="msg-text" readonly></textarea>
   <button class="ok" id="msg-copy">Copy</button>
 </div>
@@ -44,7 +44,8 @@ textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:2px solid 
 </div>
 <div class="box">
   <h2>Give a key to someone you know</h2>
-  <input id="to" placeholder="Their name" maxlength="80"> <button class="ok" id="give">Give a key</button>
+  <p class="muted">We email them the key and how to start, from hello@example.com. No email? Leave it empty and copy the message yourself.</p>
+  <input id="to" placeholder="Their name" maxlength="80"> <input id="to-email" type="email" placeholder="Their email" maxlength="120"> <button class="ok" id="give">Give a key</button>
 </div>
 <div class="box">
   <h2>All keys</h2>
@@ -63,7 +64,10 @@ textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:2px solid 
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "Something went wrong."); return d; }); });
   }
   function showMessage(d) {
-    $("msg-text").value = "To: " + d.to + "\n\n" + d.message;
+    $("msg-head").textContent = d.emailed ? "Emailed" : "Ready to send";
+    $("msg-note").textContent = d.emailed ? "Sent to " + d.email_to + " from hello@example.com. A copy is below." : (d.email_error || "Copy this into an email or text to them.");
+    $("msg-copy").textContent = "Copy";
+    $("msg-text").value = "To: " + d.to + "\nSubject: " + d.subject + "\n\n" + d.message;
     $("msg").style.display = "block";
     window.scrollTo(0, 0);
   }
@@ -81,11 +85,11 @@ textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:2px solid 
           (r.age ? "Age " + esc(r.age) + " - " : "") +
           (r.device ? esc(r.device) + " - " : "") + esc(r.at) + '</div>' +
           (r.note ? "<div>" + esc(r.note) + "</div>" : "") +
-          '<button class="ok" data-approve="' + esc(r.id) + '">Approve and give a key</button><button class="no" data-decline="' + esc(r.id) + '">Decline</button></div>';
+          '<button class="ok" data-approve="' + esc(r.id) + '" data-email="' + esc(r.email) + '">Approve and give a key</button><button class="no" data-decline="' + esc(r.id) + '">Decline</button></div>';
       }).join("") : '<p class="muted">No requests waiting.</p>';
       $("keys").innerHTML = inv.map(function (i) {
         var who = i.status === "used" ? "Used by " + esc(i.kid) + " (buddy " + esc(i.buddy) + ") - until " + esc(i.expires)
-          : i.status === "given" ? "Given to " + esc(i.given_to) + (i.given_by ? " by " + esc(i.given_by) : "") + " - not used yet"
+          : i.status === "given" ? "Given to " + esc(i.given_to) + (i.given_by ? " by " + esc(i.given_by) : "") + (i.emailed_at ? " - emailed " + esc(i.emailed_at) : "") + " - not used yet"
           : i.status === "revoked" ? "Revoked" + (i.revoked_by ? " by " + esc(i.revoked_by) : "") : "In the pool";
         return '<div class="item"><span class="tag">' + esc(i.id) + '</span> ' + (i.code ? '<span class="code">' + esc(i.code) + '</span> ' : "") +
           '<div class="muted">' + who + '</div>' +
@@ -96,14 +100,16 @@ textarea{width:100%;min-height:150px;font:inherit;padding:10px;border:2px solid 
   document.addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.approve) post("give", { request: b.dataset.approve }).then(function (d) { showMessage(d); load(); }).catch(function (x) { alert(x.message); });
+    if (b.dataset.approve && confirm("Approve and email a beta key to " + b.dataset.email + " from hello@example.com?")) post("give", { request: b.dataset.approve }).then(function (d) { showMessage(d); load(); }).catch(function (x) { alert(x.message); });
     if (b.dataset.decline && confirm("Decline this request?")) post("decline", { request: b.dataset.decline }).then(load).catch(function (x) { alert(x.message); });
     if (b.dataset.revoke && confirm("Revoke this key? If a family is using it, their app stops working.")) post("revoke", { invite: b.dataset.revoke }).then(load).catch(function (x) { alert(x.message); });
   });
   $("give").onclick = function () {
     var to = $("to").value.trim();
-    if (!to) { alert("Who is this key for?"); return; }
-    post("give", { to: to }).then(function (d) { $("to").value = ""; showMessage(d); load(); }).catch(function (x) { alert(x.message); });
+    var email = $("to-email").value.trim();
+    if (!to && !email) { alert("Who is this key for?"); return; }
+    if (email && !confirm("Give a beta key to " + (to || email) + " and email it to " + email + " from hello@example.com?")) return;
+    post("give", { to: to, email: email }).then(function (d) { $("to").value = ""; $("to-email").value = ""; showMessage(d); load(); }).catch(function (x) { alert(x.message); });
   };
   $("msg-copy").onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText($("msg-text").value).then(function () { $("msg-copy").textContent = "Copied!"; }); };
   load();

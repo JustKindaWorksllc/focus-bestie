@@ -39,7 +39,7 @@ button:disabled{opacity:.5}
 </div>
 <div class="box hide" id="done">
   <h2>Thanks!</h2>
-  <p id="done-text">We got your request. When a spot opens up we'll email you a beta key and how to start.</p>
+  <p id="done-text">We got your request. When a spot opens up we'll email you a beta key and how to start. Look out for an email from hello@example.com (check your spam folder too).</p>
 </div>
 </main>
 <script>
@@ -68,7 +68,7 @@ button:disabled{opacity:.5}
       .then(function (x) {
         $("send").disabled = false;
         if (!x.ok) { $("err").textContent = x.d.error || "Something went wrong. Please try again."; if (window.turnstile) { turnstile.reset("#ts"); token = ""; } return; }
-        if (x.d.waitlist) $("done-text").textContent = "You're on the waitlist. We'll email you a beta key as soon as a spot opens up.";
+        if (x.d.waitlist) $("done-text").textContent = "You're on the waitlist. We'll email you a beta key as soon as a spot opens up. Look out for an email from hello@example.com (check your spam folder too).";
         $("form").classList.add("hide");
         $("done").classList.remove("hide");
       })
