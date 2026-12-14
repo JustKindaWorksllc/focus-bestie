@@ -96,7 +96,7 @@ button{font-size:1.1rem;font-weight:800;border:0;border-radius:14px;padding:14px
       var b = document.createElement("div");
       b.className = "av";
       b.dataset.id = a.id;
-      b.innerHTML = '<img alt="" src="/api/focus/avatars/' + esc(a.id) + '/sunny_idle.webp">' + esc(a.name);
+      b.innerHTML = '<img alt="" src="/api/focus/avatars/' + esc(a.id) + '/sunny_idle.webp?v=2">' + esc(a.name);
       b.onclick = function () { pick(a.id); };
       $(a.gender === "girl" ? "girls" : "boys").appendChild(b);
     });

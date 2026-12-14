@@ -67,6 +67,8 @@ def build_one(src, dst, shim, manifest, title, icon):
     shutil.copy2(os.path.join(HERE, manifest), os.path.join(dst, "manifest.webmanifest"))
     for f in ICON_FILES:
         shutil.copy2(os.path.join(ICONS, icon + "-" + f), os.path.join(dst, f))
+    if icon == "parent":  # QR codes on the parent page's Share card (owner 2026-12-14 16:06): qrcode-generator, MIT license
+        shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "qrcode.js"), os.path.join(dst, "qrcode.js"))
     return n + 2 + len(ICON_FILES)
 
 

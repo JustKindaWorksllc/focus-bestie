@@ -5,7 +5,10 @@
    3. Beta: a beta family's page shows "Beta access until <date>" at the top (Grok 2026-12-13).
    4. Help + Feedback (owner 2026-12-13 20:43): "?" opens short how-to steps; "Feedback" sends a note to the team.
    5. Buddy (owner 2026-12-14 09:37): a prompt to copy into the parent's own AI, then upload 1-4 cartoon pictures as the
-      child's own buddy (POST /api/focus/avatar/custom), or go back to the picked buddy. */
+      child's own buddy (POST /api/focus/avatar/custom), or go back to the picked buddy.
+   6. Share (owner 2026-12-14 16:06): the Server card is hidden (the web page always uses this site). Settings gets a Share
+      card: a QR code / link for the child's tablet or phone (POST /api/focus/links), and QR / Text / Email / Copy for the
+      second parent, who uses this same parent link (owner 16:07). QR codes: qrcode.js (qrcode-generator, MIT). */
 (function () {
   var m = location.pathname.match(/\/api\/focus\/web\/([A-Za-z0-9_-]{16,64})\//);
   window.FOCUS_SYNC = m ? { cloudflare: { url: location.origin, appKey: m[1] } } : null;
@@ -56,6 +59,7 @@
     ["4. Or start one for them", "Controls > Start a Session. Tap saved tasks or a routine, pick a Done by time, then Start Session. The buddy walks your child through each task."],
     ["5. Watch how it's going (if you want)", "The Live tab shows the task your child is on and how they're doing."],
     ["6. Send a reminder", "Controls > Remind Now sends one right away. You can also pick a time for later."],
+    ["Add the other parent or a device", "Settings > Share. Show a QR code for your child's tablet or phone to scan, or send this parent page to the other parent by text or email (you both use the same parent page)."],
     ["Questions or ideas?", "Tap Feedback at the top. We read every note."]
   ];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -161,6 +165,102 @@
       }).catch(function () { buddyMsg(false, "Can't reach the server right now. Please try again."); });
     };
   }
+  function shareMsg(ok, text) { var m = document.getElementById("pw-sh-msg"); if (m) { m.style.color = ok ? "#1e8449" : "#c0392b"; m.textContent = text; } }
+  function parentUrl() { return location.origin + "/api/focus/web/" + window.FOCUS_SYNC.cloudflare.appKey + "/parent/"; }
+  function parentText() {
+    return "Here's our Focus Buddy parent page for " + child + ": " + parentUrl() + "\n\nOpen it on your phone, then add it to your home screen (iPhone: Share > Add to Home Screen. Android: the \u22ee menu > Install app).";
+  }
+  function withQr(cb) {
+    if (window.qrcode) { cb(); return; }
+    var sc = document.createElement("script");
+    sc.src = "qrcode.js";
+    sc.onload = cb;
+    sc.onerror = function () { shareMsg(false, "Can't load the QR code right now. Please try again."); };
+    document.head.appendChild(sc);
+  }
+  function showQr(title, text, url) {
+    withQr(function () {
+      var q = window.qrcode(0, "M");
+      q.addData(url);
+      q.make();
+      sheet('<h2 style="margin:0 0 6px;font-size:1.2rem">' + esc(title) + '</h2><p style="margin:0 0 10px">' + esc(text) + '</p>' +
+        '<div style="text-align:center;background:#fff;padding:8px">' + q.createSvgTag({ cellSize: 6, margin: 3 }) + '</div>');
+    });
+  }
+  function copyText(t, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { shareMsg(false, "Couldn't copy. Press and hold to copy instead."); });
+    else shareMsg(false, "Couldn't copy on this phone.");
+  }
+  function linksPost(path) {
+    return fetch(location.origin + path, { method: "POST", headers: { "x-jkw-app-key": window.FOCUS_SYNC.cloudflare.appKey } })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); });
+  }
+  function kidLink(cb) {
+    linksPost("/api/focus/links").then(function (x) {
+      if (!x.ok) { shareMsg(false, x.d.error || "Something went wrong. Please try again."); return; }
+      if (x.d.kid_path) { cb(location.origin + x.d.kid_path); return; }
+      newKid("We don't keep " + child + "'s link for families who joined before December 14, so make a new one.", cb);
+    }).catch(function () { shareMsg(false, "Can't reach the server right now. Please try again."); });
+  }
+  function newKid(why, cb) {
+      sheet('<h2 style="margin:0 0 6px;font-size:1.2rem">Make a new link for ' + esc(child) + '</h2>' +
+        '<p style="margin:0 0 10px">' + esc(why) + ' The old link on ' + esc(child) + '\'s device stops working, so open the new one there (scan the QR code) and add it to the home screen again.</p>' +
+        '<button id="pw-sh-new" style="width:100%;padding:12px;border:0;border-radius:12px;background:#6c5ce7;color:#fff;font:700 15px system-ui,sans-serif">Make a new link</button>');
+      document.getElementById("pw-sh-new").onclick = function () {
+        linksPost("/api/focus/links/new-kid").then(function (y) {
+          if (!y.ok) { shareMsg(false, y.d.error || "Something went wrong. Please try again."); return; }
+          cb(location.origin + y.d.kid_path);
+        }).catch(function () { shareMsg(false, "Can't reach the server right now. Please try again."); });
+      };
+  }
+  function shareCard() {
+    var view = document.getElementById("view");
+    if (!view || !window.FOCUS_SYNC) return;
+    var server = null;
+    Array.prototype.forEach.call(view.querySelectorAll(".card"), function (c) {
+      var h = c.querySelector("h3");
+      if (h && /Server/.test(h.textContent)) server = c;
+    });
+    if (!server) return;
+    server.style.display = "none";
+    if (document.getElementById("pw-share")) return;
+    var card = document.createElement("div");
+    card.className = "card";
+    card.id = "pw-share";
+    card.innerHTML = '<h3>&#128242; Share</h3>' +
+      '<p class="muted" style="margin-bottom:10px">Put the app on ' + esc(child) + '\'s tablet or phone, or add the other parent.</p>' +
+      '<p style="margin:0 0 6px;font-weight:700">' + esc(child) + '\'s tablet or phone</p>' +
+      '<button class="btn grow" id="pw-sh-kid-qr">Show a QR code to scan</button><div style="height:8px"></div>' +
+      '<div class="row"><button class="btn sec small grow" id="pw-sh-kid-send">Send ' + esc(child) + '\'s link</button><button class="btn sec small grow" id="pw-sh-kid-new">Make a new link</button></div>' +
+      '<p style="margin:14px 0 6px;font-weight:700">The other parent (same parent page)</p>' +
+      '<button class="btn grow" id="pw-sh-par-qr">Show a QR code to scan</button><div style="height:8px"></div>' +
+      '<div class="row"><button class="btn sec small grow" id="pw-sh-par-text">Text</button><button class="btn sec small grow" id="pw-sh-par-mail">Email</button><button class="btn sec small grow" id="pw-sh-par-copy">Copy link</button></div>' +
+      '<div id="pw-sh-msg" style="min-height:1.3em;margin-top:8px;font-weight:700"></div>';
+    server.parentNode.insertBefore(card, server);
+    document.getElementById("pw-sh-kid-qr").onclick = function () {
+      kidLink(function (url) { showQr("Scan on " + child + "'s device", "Open the camera on " + child + "'s tablet or phone and point it at this code. Open the link, then add it to the home screen.", url); });
+    };
+    document.getElementById("pw-sh-kid-send").onclick = function () {
+      kidLink(function (url) {
+        var t = "Here's " + child + "'s Focus Buddy link. Open it on " + child + "'s tablet or phone and add it to the home screen: " + url;
+        var o = document.getElementById("pw-sheet");
+        if (o) o.remove();
+        if (navigator.share) navigator.share({ title: "Focus Buddy", text: t }).catch(function () {});
+        else copyText(url, function () { shareMsg(true, "Link copied. Paste it into a message to " + child + "'s device."); });
+      });
+    };
+    document.getElementById("pw-sh-kid-new").onclick = function () {
+      newKid("Use this if " + child + "'s device was lost or replaced.", function (url) { showQr("Scan on " + child + "'s device", "Open the camera on " + child + "'s tablet or phone and point it at this code. Open the link, then add it to the home screen.", url); });
+    };
+    document.getElementById("pw-sh-par-qr").onclick = function () {
+      showQr("Scan on the other parent's phone", "Point their phone's camera at this code to open this parent page, then add it to their home screen.", parentUrl());
+    };
+    document.getElementById("pw-sh-par-text").onclick = function () { location.href = "sms:?&body=" + encodeURIComponent(parentText()); };
+    document.getElementById("pw-sh-par-mail").onclick = function () {
+      location.href = "mailto:?subject=" + encodeURIComponent("Our Focus Buddy parent page") + "&body=" + encodeURIComponent(parentText());
+    };
+    document.getElementById("pw-sh-par-copy").onclick = function () { copyText(parentUrl(), function () { shareMsg(true, "Copied!"); }); };
+  }
   function helpButtons() {
     var top = document.getElementById("top");
     if (!top || document.getElementById("pw-btns")) return;
@@ -179,11 +279,13 @@
     helpButtons();
     document.title = fix(document.title);
     walk(document.body);
+    shareCard();
     new MutationObserver(function (muts) {
       muts.forEach(function (mu) {
         if (mu.type === "characterData") walk(mu.target);
         mu.addedNodes.forEach(walk);
       });
+      shareCard();
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

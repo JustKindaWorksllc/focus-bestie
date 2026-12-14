@@ -260,6 +260,11 @@ async def beta_join(request: Request):
             prof["profiles"][pid]["consent"] = inv["consent"] = {"at": _now(), "version": consent["version"]}
             _save(PROFILES_FILE, prof)
         _save(BETA_FILE, d)
+    try:  # the parent page can show the kid link as a QR code later (owner 2026-12-14 16:06): agents/focus_links.py
+        from . import focus_links
+        focus_links.remember(pid, kid_key)
+    except Exception as e:
+        print("focus kid link not kept:", e, flush=True)
     return {"kid_link": HOST + "/api/focus/web/" + kid_key + "/",
             "parent_link": HOST + "/api/focus/web/" + parent_key + "/parent/",
             "kid": kid, "buddy": buddy, "expires": expires}
@@ -463,3 +468,9 @@ try:
     from . import focus_delete_request  # noqa: F401
 except Exception as _e:
     print("focus delete request route not loaded:", _e, flush=True)
+
+# Share links from the parent page: QR codes for the kid's device and the second parent (owner 2026-12-14 16:06)
+try:
+    from . import focus_links  # noqa: F401
+except Exception as _e:
+    print("focus share links routes not loaded:", _e, flush=True)
