@@ -8,6 +8,12 @@ manage saved tasks and routines, and get alerts if the child runs out of time or
 This repository is the source code of the Focus Bestie app. It is released under the MIT license (see LICENSE).
 A hosted version is run by JustKindaWorks LLC; its servers, keys and family data are not part of this repository.
 
+## Screenshots
+
+| The child's buddy | Parent page | Make your own buddy |
+| --- | --- | --- |
+| <img src="docs/screenshots/kid-home.png" width="240" alt="Child's home screen with a cartoon buddy and a Start Focus Session button"> | <img src="docs/screenshots/parent-live.png" width="240" alt="Parent page, first start"> | <img src="docs/screenshots/parent-custom-buddy.png" width="240" alt="Parent screen with a copyable AI prompt and picture upload for a custom buddy"> |
+
 ## What's inside
 
 | Folder | What it is |
