@@ -6,7 +6,8 @@ way, and cheers when everything is done. A parent page lets a grown-up watch pro
 manage saved tasks and routines, and get alerts if the child runs out of time or sounds upset.
 
 This repository is the source code of the Focus Bestie app. It is released under the MIT license (see LICENSE).
-A hosted version is run by JustKindaWorks LLC; its servers, keys and family data are not part of this repository.
+A hosted version is run by JustKindaWorks LLC at [mindontime.com](https://mindontime.com); its servers, keys and
+family data are not part of this repository.
 
 ## Screenshots
 
