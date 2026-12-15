@@ -249,7 +249,7 @@ async def beta_join(request: Request):
         os.makedirs(os.path.join(web, "img"), exist_ok=True)
         for f in FRAMES:
             shutil.copy2(os.path.join(AVATAR_DIR, av["id"], f), os.path.join(web, "img", f))
-        shutil.copy2(os.path.join(AVATAR_DIR, av["id"], "icon-192.png"), os.path.join(web, "icon-192.png"))
+        # no icon-192.png in the family's folder: every family gets the Focus home-screen icon (owner 2026-12-14 16:54)
         prof["profiles"][pid] = {"name": kid, "buddy": buddy, "avatar": av["id"],
                                  "voice": av.get("voice") if av.get("voice") in VOICES else "",
                                  "key_sha256": _sha(kid_key), "parent_key_sha256": _sha(parent_key),

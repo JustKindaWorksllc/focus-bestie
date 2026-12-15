@@ -119,7 +119,7 @@ def _save_custom(pid, pictures):
         tmp = os.path.join(d, "sunny_" + s + ".webp.part")
         fr.save(tmp, "WEBP", quality=90, method=6)
         os.replace(tmp, os.path.join(d, "sunny_" + s + ".webp"))
-    _icon(frames["idle"]).save(os.path.join(d, "..", "icon-192.png"))
+    # the home-screen icon stays the Focus icon for every family (owner 2026-12-14 16:54), so no icon-192.png here
     return sorted(pictures)
 
 
@@ -133,7 +133,7 @@ def _reset(pid):
     _move_old(pid)
     for name in FRAMES:
         shutil.copy2(os.path.join(src, name), os.path.join(d, name))
-    shutil.copy2(os.path.join(src, "icon-192.png"), os.path.join(d, "..", "icon-192.png"))
+    # the home-screen icon stays the Focus icon for every family (owner 2026-12-14 16:54), so no icon-192.png here
 
 
 @router.post("/focus/avatar/custom")

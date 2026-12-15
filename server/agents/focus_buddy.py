@@ -433,9 +433,13 @@ async def set_state(request: Request):
         prev_due = state['session'].get('due')
         is_same_session = prev_active and prev_due == body.get('due')
         prev_sent = state['session'].get('out_of_time_sent', False)
+        # a tablet with no session that did not run this one (new tablet, app reinstalled) must not wipe it (e2e 2026-12-14)
+        if prev_active and not body.get('active') and body.get('startedAt') != state['session'].get('startedAt'):
+            return {"ok": True, "kept": True}
         # Replace session with new fields; keep out_of_time_sent only for same session
         state['session'] = {
             "active": body.get('active'),
+            "startedAt": body.get('startedAt'),
             "child": body.get('child') or "Alex",
             "tasks": body.get('tasks'),
             "currentTask": body.get('currentTask'),
@@ -626,6 +630,8 @@ async def post_control(request: Request):
         }
         state['control'].append(cmd)
         state['next_command_id'] += 1
+        if action == 'end_session':
+            state['session']['active'] = False  # the parent's End works even when no tablet is open (e2e 2026-12-14)
         if len(state['control']) > 100:
             state['control'] = state['control'][-100:]
         save_state(state)

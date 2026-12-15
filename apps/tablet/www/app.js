@@ -1,4 +1,4 @@
-/* Focus Buddy (was Focus Buddy) v1.4.28 - tablet app for a child.
+/* Focus Buddy (was Focus Buddy) v1.4.29 - tablet app for a child.
    Buddy is the avatar's name. Alex is the child.
    Plain JS, no build step, all data in localStorage ("focusBuddy.v1").
    v1.4.8: Sunny avatar = rendered look-C frames (img/sunny_{idle,talking,listening,cheering}.webp); avatar code/CSS only,
@@ -281,6 +281,7 @@ function planNudges() {
   s.nudge = { taskId: cur.id, start: start, end: end, points: nudgePoints(start, end).filter(p => p > now()), hasFinal: (end - start) >= 600000, step: 1, prevNudgeAt: 0, lastSpokenAt: 0, askedAt: 0, alerted: false, timesUp: false, timesUpAt: 0, overtime: false, phrase: phrase };
   save();
   queuePreload(nudgeLinesAhead(s.nudge, cur));
+  pushState(); // v1.4.29 (e2e 12-14): the parent's Live tab gets the planned reminders right away
 }
 // v1.4.18 (owner 18:01): render the lines Sunny will say next ahead of time, one at a time while she is quiet, so reminders play on time
 const PRELOAD_Q = [];
@@ -689,10 +690,12 @@ function triggerOutOfTime() {
 function buildStatePayload() {
   const sess = S.session;
   const cur = sess.tasks.find(t => t.id === sess.currentTaskId);
-  const dl = nearestDeadline();
+  // v1.4.29 (e2e 12-14): the parent sees the same whole-session end time the tablet says out loud, and which session this is
+  const dl = sessionEndMs();
   const timeRemaining = dl ? Math.max(0, Math.floor((dl - now()) / 1000)) : 0;
   return {
     active: sess.active,
+    startedAt: sess.startedAt || 0,
     child: childName(),
     tasks: sess.tasks.map(t => ({ id: t.id, name: t.name, done: !!t.done })),
     currentTask: cur ? cur.name : "",
@@ -700,7 +703,7 @@ function buildStatePayload() {
     timeRemaining: timeRemaining,
     lastSaid: sess.lastSaid || "",
     reminders: plannedReminders(),
-    debug: { v: "1.4.28", nextCheckinAt: sess.nextCheckinAt || null, checkins: sess.checkinCount || 0, lastCheckin: sess.lastCheckin || null, speaking: speaking, queue: speakQueue.length, cancelled: startFlowCancelled, tab: tab, visible: document.visibilityState, at: now() }
+    debug: { v: "1.4.29", nextCheckinAt: sess.nextCheckinAt || null, checkins: sess.checkinCount || 0, lastCheckin: sess.lastCheckin || null, speaking: speaking, queue: speakQueue.length, cancelled: startFlowCancelled, tab: tab, visible: document.visibilityState, at: now() }
   };
 }
 
@@ -1775,23 +1778,28 @@ async function pollCommands() {
       if (cmds.length) {
         // v1.4.27 (owner 12-09 19:32): a fresh tablet (no saved place in the list) does not replay old parent commands,
         // and a start or remind-now that is more than 10 minutes old is never acted on
-        const fresh = !S.lastCommandId;
+        // v1.4.29 (e2e 12-14): the first poll after the app opens returns what was sent while it was closed - a fresh
+        // tablet skips all of it, and a remind-now from then is never spoken late
+        const fresh = !S.lastCommandId, backlog = !polledOnce;
         cmds.forEach(cmd => {
           const type = cmd.type || cmd.command || cmd.action || "";
           const sent = Date.parse(String(cmd.at || "").slice(0, 19));
           const age = sent ? now() - sent : Infinity;
-          if (!(age > 600000 && (fresh || type === "start_session" || type === "remind_now"))) applyCommand(cmd);
+          const skip = (backlog && (fresh || type === "remind_now")) || (age > 600000 && (type === "start_session" || type === "remind_now"));
+          if (!skip) applyCommand(cmd);
           if (cmd.id) S.lastCommandId = String(cmd.id);
         });
         save();
         pushState();
         if (tab === "session") rerender();
       }
+      polledOnce = true;
     }
   } catch(e) {
     // Silent - offline
   }
 }
+let polledOnce = false;
 
 function applyCommand(cmd) {
   const type = cmd.type || cmd.command || cmd.action || "";
@@ -1851,7 +1859,7 @@ function applyCommand(cmd) {
     sess.active = false;
     sess.currentTaskId = null;
     S.log.unshift({ time: now(), type: "cmd_end", data: { child: childName() } });
-    if (tab === "session") rerender();
+    if (tab === "session" || tab === "home") show("home");
   }
 }
 
@@ -2107,7 +2115,7 @@ function renderSettings() {
   h += '<button class="btn danger small" data-a="reset">Reset All Data</button></div>';
 
   h += '<div class="set-group"><h3>About</h3>';
-  h += '<p class="muted">Focus Buddy v1.4.28</p>';
+  h += '<p class="muted">Focus Buddy v1.4.29</p>';
   h += '<p class="muted">Connection: ' + esc(S.connStatus) + '</p>';
   if (S.pendingSync.length) h += '<p class="muted">' + S.pendingSync.length + ' pending sync item(s)</p>';
   h += '</div>';
@@ -2196,6 +2204,54 @@ warmUpTTS();
 startSyncIntervals();
 loadLibrary();
 show("home");
+syncOnOpen();
+
+// v1.4.29 (e2e 12-14): a tablet opened while a session runs on another device (new tablet, app reinstalled) picks that
+// session up from the PC instead of reporting "no session" over it; then it reads what the parent sent while it was closed
+async function syncOnOpen() {
+  try { await adoptServerSession(); } catch (e) {}
+  pollCommands();
+}
+async function adoptServerSession() {
+  if (S.session.active) return false;
+  const r = await window.FocusNative.focusFetch(S.settings, "/api/focus/state", { method: "GET" });
+  if (!r.ok) return false;
+  const st = await r.json();
+  const end = Date.parse(st.due || "");
+  const tasks = (st.tasks || []).filter(t => t && t.name);
+  if (!st.active || !tasks.some(t => !t.done) || !(end > now() + 60000) || S.session.active) return false;
+  const c = await window.FocusNative.focusFetch(S.settings, "/api/focus/control?since=" + encodeURIComponent(S.lastCommandId || "0"), { method: "GET" });
+  if (c.ok) { const d = await c.json(); (d.commands || []).forEach(x => { if (x.id) S.lastCommandId = String(x.id); }); }
+  if (S.session.active) return false;
+  const e = new Date(end), at = String(e.getHours()).padStart(2, "0") + ":" + String(e.getMinutes()).padStart(2, "0");
+  const sess = S.session, n = now();
+  sess.active = true;
+  sess.startedAt = Number(st.startedAt) || n;
+  sess.due = null;
+  sess.tasks = tasks.map(t => ({ id: t.id || uid(), name: t.name, deadline: { type: "time", time: at }, done: !!t.done, startedAt: null }));
+  const cur = sess.tasks.find(t => !t.done && t.name === st.currentTask) || sess.tasks.find(t => !t.done);
+  sess.currentTaskId = cur.id;
+  sess.taskStartedAt = n;
+  cur.startedAt = n;
+  sess.outOfTime = false;
+  sess.checkins = [];
+  sess.checkinCount = 0;
+  sess.ignoredCount = 0;
+  sess.nextCheckinAt = null;
+  sess.nudge = null;
+  sess.lastInteractAt = 0;
+  sess.allQueued = false;
+  sess.snaps = [];
+  sess.scheduledReminders = [];
+  sess.endAt = end;
+  tickTaskId = sess.currentTaskId;
+  S.log.unshift({ time: n, type: "session_adopt", data: { tasks: sess.tasks.map(t => t.name), child: childName() } });
+  save();
+  startSyncIntervals();
+  show("session");
+  pushState();
+  return true;
+}
 
 function finishSession() {
   S.session.active = false;
